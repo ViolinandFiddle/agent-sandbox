@@ -109,7 +109,7 @@ if [ ! -t 0 ]; then
         cat > "$CONFIG_FILE" << EOF
 {
     "python_version": "3.13",
-    "conda_dist": "miniconda",
+
     "build_type": "basic",
     "install_latex": false,
     "discovered_repos": [],
@@ -187,70 +187,34 @@ case "$python_choice" in
 esac
 
 # ==============================================================================
-# STEP 2: CONDA DISTRIBUTION
+# STEP 2: PACKAGES (BUILD TYPE)
 # ==============================================================================
+
+# Miniforge is now hardcoded in Dockerfile
 
 if [ "$AUTO_MODE" = "false" ]; then
     echo ""
     echo -e "${CYAN}===============================================================${NC}"
-    echo -e "${CYAN}  Step 2 of 4: Distribution${NC}"
+    echo -e "${CYAN}  Step 2 of 3: Package Tiers${NC}"
     echo -e "${CYAN}===============================================================${NC}"
     echo ""
-    echo "  [1] Miniconda (Recommended)"
-    echo "      - Lightweight (~100MB installer)"
-    echo "      - You install only what you need"
-    echo "      - Faster Docker build time"
-    echo ""
-    echo "  [2] Anaconda (Full)"
-    echo "      - Heavyweight (~1GB installer)"
-    echo "      - Comes with 250+ packages pre-installed"
-    echo "      - Slower download and build time"
+    echo "  [1] PhD Baseline  (Scientific Python, Jupyter, Ruff)"
+    echo "  [2] Modern AI     (Baseline + PyTorch CUDA 12.4, JAX)"
+    echo "  [3] Full Data Science (AI + Dask, Numba, Bokeh, etc.)"
+    echo "  [4] Barebones     (Python only - install packages yourself)"
     echo ""
 
-    read -p "Enter your choice (1/2) [1]: " dist_choice
-else
-    dist_choice="1"
-    echo -e "${GREEN}✓ Auto-selected Miniconda${NC}"
-fi
-
-case "$dist_choice" in
-    2) CONDA_DIST="anaconda"; echo -e "${GREEN}✓ Selected Anaconda (Full)${NC}" ;;
-    *) CONDA_DIST="miniconda"; echo -e "${GREEN}✓ Selected Miniconda (default)${NC}" ;;
-esac
-
-# ==============================================================================
-# STEP 3: BUILD TYPE
-# ==============================================================================
-
-if [ "$AUTO_MODE" = "false" ]; then
-    echo ""
-    echo -e "${CYAN}===============================================================${NC}"
-    echo -e "${CYAN}  Step 3 of 4: Build Type${NC}"
-    echo -e "${CYAN}===============================================================${NC}"
-    echo ""
-    echo "  [1] BASIC    - Minimal Python installation"
-    echo "               - Best for: General scripting, web development"
-    echo "               - Includes: Python + pip + ipykernel"
-    echo "               - Size: ~500MB"
-    echo ""
-    echo "  [2] AI/SCIENCE - Full data science and ML stack"
-    echo "               - Best for: Data analysis, machine learning, research"
-    echo "               - Includes: NumPy, Pandas, SciPy, Matplotlib, Scikit-learn,"
-    echo "                          Jupyter, JupyterLab"
-    echo "               - Size: ~2GB"
-    echo ""
-    echo "  Note: If you selected Anaconda above, most of these are already included."
-    echo ""
-
-    read -p "Enter your choice (1/2) [1]: " build_choice
+    read -p "Enter your choice (1/2/3) [1]: " build_choice
 else
     build_choice="1"
-    echo -e "${GREEN}✓ Auto-selected Basic build${NC}"
+    echo -e "${GREEN}✓ Auto-selected PhD Baseline${NC}"
 fi
 
 case "$build_choice" in
-    2) BUILD_TYPE="ai"; echo -e "${GREEN}✓ Selected AI/Science build${NC}" ;;
-    *) BUILD_TYPE="basic"; echo -e "${GREEN}✓ Selected Basic build (default)${NC}" ;;
+    2) BUILD_TYPE="ai"; echo -e "${GREEN}✓ Selected Modern AI Tier${NC}" ;;
+    3) BUILD_TYPE="full"; echo -e "${GREEN}✓ Selected Full Data Science Tier${NC}" ;;
+    4) BUILD_TYPE="barebones"; echo -e "${GREEN}✓ Selected Barebones Tier${NC}" ;;
+    *) BUILD_TYPE="basic"; echo -e "${GREEN}✓ Selected PhD Baseline (default)${NC}" ;;
 esac
 
 # ==============================================================================

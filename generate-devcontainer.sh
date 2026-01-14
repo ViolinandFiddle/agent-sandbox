@@ -27,19 +27,19 @@ PARENT_DIR="$(dirname "$SCRIPT_DIR")"
 
 if [ -f "$CONFIG_FILE" ]; then
     PYTHON_VERSION=$(jq -r '.python_version // "3.13"' "$CONFIG_FILE")
-    CONDA_DIST=$(jq -r '.conda_dist // "miniconda"' "$CONFIG_FILE")
+
     BUILD_TYPE=$(jq -r '.build_type // "basic"' "$CONFIG_FILE")
     INSTALL_LATEX=$(jq -r '.install_latex // false' "$CONFIG_FILE")
 else
     PYTHON_VERSION="3.13"
-    CONDA_DIST="miniconda"
+
     BUILD_TYPE="basic"
     INSTALL_LATEX="false"
 fi
 
 echo "📝 Generating devcontainer.json..."
 echo "   Python: ${PYTHON_VERSION}"
-echo "   Dist:   ${CONDA_DIST}"
+
 echo "   Build:  ${BUILD_TYPE}"
 echo "   LaTeX:  ${INSTALL_LATEX}"
 
@@ -78,7 +78,7 @@ for repo in "${REPOS[@]}"; do
     # Escape repo name for JSON (handle spaces and special chars)
     escaped_repo=$(echo "$repo" | sed 's/\\/\\\\/g; s/"/\\"/g')
     # Bind mount for the repository
-    MOUNTS_JSON+="        \"source=\${localWorkspaceFolder}/../${escaped_repo},target=/workspaces/${escaped_repo},type=bind\""
+    MOUNTS_JSON+="        \"source=\${localWorkspaceFolder}/../${escaped_repo},target=/workspaces/${escaped_repo},type=bind\","
     MOUNTS_JSON+=$',\n'
     # tmpfs overlay for .git folder
     MOUNTS_JSON+="        \"target=/workspaces/${escaped_repo}/.git,type=tmpfs\""
@@ -115,7 +115,7 @@ cat > "${DEVCONTAINER_DIR}/devcontainer.json" << DEVCONTAINER_EOF
         "dockerfile": "Dockerfile",
         "args": {
             "PYTHON_VERSION": "${PYTHON_VERSION}",
-            "CONDA_DIST": "${CONDA_DIST}",
+
             "BUILD_TYPE": "${BUILD_TYPE}",
             "INSTALL_LATEX": "${INSTALL_LATEX}"
         }
