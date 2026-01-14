@@ -94,15 +94,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xz-utils \
     vim \
     nano \
-    less \
-    grep \
-    sed \
     gawk \
     jq \
     htop \
     tree \
     locate \
-    file \
     && rm -rf /var/lib/apt/lists/*
 # The last line cleans up temporary files to keep the image size smaller
 
@@ -144,7 +140,7 @@ ENV PATH="${CONDA_DIR}/bin:${PATH}"
 RUN echo "⬇️ Installing ${CONDA_DIST}..." && \
     if [ "$CONDA_DIST" = "anaconda" ]; then \
         # Full Anaconda (~1GB installer, 250+ packages)
-        wget --quiet https://repo.anaconda.com/archive/Anaconda3-2024.10-1-Linux-x86_64.sh -O /tmp/conda-install.sh; \
+        wget --quiet https://repo.anaconda.com/archive/Anaconda3-latest-Linux-x86_64.sh -O /tmp/conda-install.sh; \
     else \
         # Miniconda (~100MB installer, minimal packages)
         wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O /tmp/conda-install.sh; \
@@ -214,7 +210,7 @@ RUN if [ "$BUILD_TYPE" = "ai" ]; then \
 # The display name helps users identify which Python version they're using.
 
 RUN ${CONDA_DIR}/envs/sandbox/bin/python -m ipykernel install \
-    --user \
+    --prefix=${CONDA_DIR}/envs/sandbox \
     --name sandbox \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"
 

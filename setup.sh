@@ -55,6 +55,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="${SCRIPT_DIR}/config.json"
 PARENT_DIR="$(dirname "$SCRIPT_DIR")"
 
+# ARGUMENT PARSING
+AUTO_MODE="false"
+for arg in "$@"; do
+    if [ "$arg" == "--auto" ]; then
+        AUTO_MODE="true"
+    fi
+done
+
 # ==============================================================================
 # HELPER FUNCTIONS
 # ==============================================================================
@@ -120,11 +128,17 @@ fi
 # If config.json already exists, ask if user wants to reconfigure
 
 if [ -f "$CONFIG_FILE" ]; then
+    if [ "$AUTO_MODE" = "true" ]; then
+        # In auto mode, respect existing config and exit silently
+        echo "Using existing configuration."
+        exit 0
+    fi
+
     echo ""
     echo -e "${YELLOW}An existing configuration was found.${NC}"
-    read -p "Would you like to reconfigure? (y/N): " RECONFIGURE
-    if [[ ! "$RECONFIGURE" =~ ^[Yy]$ ]]; then
-        print_info "Using existing configuration."
+    read -p "Would you like to reconfigure? (y/N) " reconfigure
+    if [[ ! "$reconfigure" =~ ^[Yy]$ ]]; then
+        echo -e "${CYAN}Using existing configuration.${NC}"
         exit 0
     fi
 fi
@@ -133,117 +147,145 @@ fi
 # WELCOME MESSAGE
 # ==============================================================================
 
-clear
-print_header "🛡️  AGENT SANDBOX - Setup Wizard"
+if [ "$AUTO_MODE" = "false" ]; then
+    clear
+    print_header "🛡️  AGENT SANDBOX - Setup Wizard"
 
-echo "This wizard will help you configure your isolated development environment."
-echo "Your choices will be saved and used to build the container."
-echo ""
-echo -e "${YELLOW}Note:${NC} This only runs once. To reconfigure later, delete config.json"
-echo "      and reopen the folder in Antigravity."
-echo ""
+    echo "This wizard will help you configure your isolated development environment."
+    echo "Your choices will be saved and used to build the container."
+    echo ""
+    echo -e "${YELLOW}Note:${NC} This only runs once. To reconfigure later, delete config.json"
+    echo "      and reopen the folder in Antigravity."
+    echo ""
+fi
 
 # ==============================================================================
 # STEP 1: PYTHON VERSION
 # ==============================================================================
 
-print_header "Step 1 of 4: Python Version"
+if [ "$AUTO_MODE" = "false" ]; then
+    echo -e "${CYAN}===============================================================${NC}"
+    echo -e "${CYAN}  Step 1 of 4: Python Version${NC}"
+    echo -e "${CYAN}===============================================================${NC}"
+    echo ""
+    echo "  [1] Python 3.11  (LTS, most compatible with older packages)"
+    echo "  [2] Python 3.12  (Stable, good balance of features and compatibility)"  
+    echo "  [3] Python 3.13  (Latest, with newest features) [DEFAULT]"
+    echo ""
 
-echo "Which Python version would you like to use?"
-echo ""
-echo "  [1] Python 3.11  (LTS, most compatible with older packages)"
-echo "  [2] Python 3.12  (Stable, good balance of features and compatibility)"  
-echo "  [3] Python 3.13  (Latest, with newest features) [DEFAULT]"
-echo ""
+    read -p "Enter your choice (1/2/3) [3]: " python_choice
+else
+    # Default for auto mode
+    python_choice="3"
+    echo -e "${GREEN}✓ Auto-selected Python 3.13${NC}"
+fi
 
-read -p "Enter your choice (1/2/3) [3]: " PYTHON_CHOICE
-
-case "$PYTHON_CHOICE" in
-    1) PYTHON_VERSION="3.11"; print_success "Selected Python 3.11" ;;
-    2) PYTHON_VERSION="3.12"; print_success "Selected Python 3.12" ;;
-    *) PYTHON_VERSION="3.13"; print_success "Selected Python 3.13 (default)" ;;
+case "$python_choice" in
+    1) PYTHON_VERSION="3.11"; echo -e "${GREEN}✓ Selected Python 3.11${NC}" ;;
+    2) PYTHON_VERSION="3.12"; echo -e "${GREEN}✓ Selected Python 3.12${NC}" ;;
+    *) PYTHON_VERSION="3.13"; echo -e "${GREEN}✓ Selected Python 3.13 (default)${NC}" ;;
 esac
 
 # ==============================================================================
 # STEP 2: CONDA DISTRIBUTION
 # ==============================================================================
 
-print_header "Step 2 of 4: Distribution"
+if [ "$AUTO_MODE" = "false" ]; then
+    echo ""
+    echo -e "${CYAN}===============================================================${NC}"
+    echo -e "${CYAN}  Step 2 of 4: Distribution${NC}"
+    echo -e "${CYAN}===============================================================${NC}"
+    echo ""
+    echo "  [1] Miniconda (Recommended)"
+    echo "      - Lightweight (~100MB installer)"
+    echo "      - You install only what you need"
+    echo "      - Faster Docker build time"
+    echo ""
+    echo "  [2] Anaconda (Full)"
+    echo "      - Heavyweight (~1GB installer)"
+    echo "      - Comes with 250+ packages pre-installed"
+    echo "      - Slower download and build time"
+    echo ""
 
-echo "Which Conda distribution do you want to install?"
-echo ""
-echo "  [1] Miniconda (Recommended)"
-echo "      - Lightweight (~100MB installer)"
-echo "      - You install only what you need"
-echo "      - Faster Docker build time"
-echo ""
-echo "  [2] Anaconda (Full)"
-echo "      - Heavyweight (~1GB installer)"
-echo "      - Comes with 250+ packages pre-installed"
-echo "      - Slower download and build time"
-echo ""
+    read -p "Enter your choice (1/2) [1]: " dist_choice
+else
+    dist_choice="1"
+    echo -e "${GREEN}✓ Auto-selected Miniconda${NC}"
+fi
 
-read -p "Enter your choice (1/2) [1]: " DIST_CHOICE
-
-case "$DIST_CHOICE" in
-    2) CONDA_DIST="anaconda"; print_success "Selected Anaconda (Full)" ;;
-    *) CONDA_DIST="miniconda"; print_success "Selected Miniconda (default)" ;;
+case "$dist_choice" in
+    2) CONDA_DIST="anaconda"; echo -e "${GREEN}✓ Selected Anaconda (Full)${NC}" ;;
+    *) CONDA_DIST="miniconda"; echo -e "${GREEN}✓ Selected Miniconda (default)${NC}" ;;
 esac
 
 # ==============================================================================
 # STEP 3: BUILD TYPE
 # ==============================================================================
 
-print_header "Step 3 of 4: Build Type"
+if [ "$AUTO_MODE" = "false" ]; then
+    echo ""
+    echo -e "${CYAN}===============================================================${NC}"
+    echo -e "${CYAN}  Step 3 of 4: Build Type${NC}"
+    echo -e "${CYAN}===============================================================${NC}"
+    echo ""
+    echo "  [1] BASIC    - Minimal Python installation"
+    echo "               - Best for: General scripting, web development"
+    echo "               - Includes: Python + pip + ipykernel"
+    echo "               - Size: ~500MB"
+    echo ""
+    echo "  [2] AI/SCIENCE - Full data science and ML stack"
+    echo "               - Best for: Data analysis, machine learning, research"
+    echo "               - Includes: NumPy, Pandas, SciPy, Matplotlib, Scikit-learn,"
+    echo "                          Jupyter, JupyterLab"
+    echo "               - Size: ~2GB"
+    echo ""
+    echo "  Note: If you selected Anaconda above, most of these are already included."
+    echo ""
 
-echo "What type of development will you be doing?"
-echo ""
-echo "  [1] BASIC    - Minimal Python installation"
-echo "               - Best for: General scripting, web development"
-echo "               - Includes: Python + pip + ipykernel"
-echo "               - Size: ~500MB"
-echo ""
-echo "  [2] AI/SCIENCE - Full data science and ML stack"
-echo "               - Best for: Data analysis, machine learning, research"
-echo "               - Includes: NumPy, Pandas, SciPy, Matplotlib, Scikit-learn,"
-echo "                          Jupyter, JupyterLab"
-echo "               - Size: ~2GB"
-echo ""
-echo "  Note: If you selected Anaconda above, most of these are already included."
-echo ""
+    read -p "Enter your choice (1/2) [1]: " build_choice
+else
+    build_choice="1"
+    echo -e "${GREEN}✓ Auto-selected Basic build${NC}"
+fi
 
-read -p "Enter your choice (1/2) [1]: " BUILD_CHOICE
-
-case "$BUILD_CHOICE" in
-    2) BUILD_TYPE="ai"; print_success "Selected AI/Science build" ;;
-    *) BUILD_TYPE="basic"; print_success "Selected Basic build (default)" ;;
+case "$build_choice" in
+    2) BUILD_TYPE="ai"; echo -e "${GREEN}✓ Selected AI/Science build${NC}" ;;
+    *) BUILD_TYPE="basic"; echo -e "${GREEN}✓ Selected Basic build (default)${NC}" ;;
 esac
 
 # ==============================================================================
 # STEP 4: LATEX INSTALLATION
 # ==============================================================================
 
-print_header "Step 4 of 4: LaTeX Installation"
+if [ "$AUTO_MODE" = "false" ]; then
+    echo ""
+    echo -e "${CYAN}===============================================================${NC}"
+    echo -e "${CYAN}  Step 4 of 4: LaTeX Installation${NC}"
+    echo -e "${CYAN}===============================================================${NC}"
+    echo ""
+    echo "Do you want to install LaTeX for PDF document generation?"
+    echo ""
+    echo "  LaTeX is used for:"
+    echo "  - Exporting Jupyter notebooks to PDF"
+    echo "  - Creating professional scientific documents"
+    echo "  - Rendering mathematical equations"
+    echo ""
+    echo -e "  ${YELLOW}WARNING:${NC} LaTeX (texlive-full) adds ~2GB to the image"
+    echo "           and takes 5-10 minutes to download."
+    echo ""
 
-echo "Do you want to install LaTeX for PDF document generation?"
-echo ""
-echo "  LaTeX is used for:"
-echo "  - Exporting Jupyter notebooks to PDF"
-echo "  - Creating professional scientific documents"
-echo "  - Rendering mathematical equations"
-echo ""
-echo -e "  ${YELLOW}WARNING:${NC} LaTeX (texlive-full) adds ~2GB to the image"
-echo "           and takes 5-10 minutes to download."
-echo ""
+    read -p "Install LaTeX? (y/N) [N]: " latex_choice
+else
+    latex_choice="N"
+    echo -e "${GREEN}✓ Auto-selected No LaTeX${NC}"
+fi
 
-read -p "Install LaTeX? (y/N) [N]: " LATEX_CHOICE
-
-if [[ "$LATEX_CHOICE" =~ ^[Yy]$ ]]; then
+if [[ "$latex_choice" =~ ^[Yy]$ ]]; then
     INSTALL_LATEX="true"
-    print_success "LaTeX will be installed"
+    echo -e "${GREEN}✓ LaTeX will be installed${NC}"
 else
     INSTALL_LATEX="false"
-    print_success "Skipping LaTeX installation (default)"
+    echo -e "${GREEN}✓ Skipping LaTeX (default)${NC}"
 fi
 
 # ==============================================================================
