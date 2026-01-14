@@ -211,7 +211,7 @@ if [ "$AUTO_MODE" = "false" ]; then
     echo "  [4] Barebones     (Python only - install packages yourself)"
     echo ""
 
-    read -p "Enter your choice (1/2/3) [1]: " build_choice
+    read -p "Enter your choice (1/2/3/4) [1]: " build_choice
 else
     build_choice="1"
     echo -e "${GREEN}✓ Auto-selected PhD Baseline${NC}"

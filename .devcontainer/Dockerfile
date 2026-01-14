@@ -194,10 +194,14 @@ RUN if [ "$BUILD_TYPE" = "full" ]; then \
 # ==============================================================================
 # SECTION 6: REGISTER JUPYTER KERNEL & CONFIG
 # ==============================================================================
-RUN mamba run -n sandbox python -m ipykernel install \
+# Skip kernel registration for barebones (ipykernel not installed)
+# For all other tiers, register the sandbox environment as a Jupyter kernel
+RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
+    mamba run -n sandbox python -m ipykernel install \
     --prefix=${CONDA_DIR}/envs/sandbox \
     --name sandbox \
-    --display-name "Python ${PYTHON_VERSION} (Sandbox)"
+    --display-name "Python ${PYTHON_VERSION} (Sandbox)"; \
+    fi
 
 # Start in the sandbox environment automatically
 RUN echo ". /opt/conda/etc/profile.d/conda.sh" >> /home/vscode/.bashrc && \

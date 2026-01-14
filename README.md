@@ -32,7 +32,7 @@ The container will auto-configure with these **Production Defaults**:
 | **PhD Baseline** | **Core:** `numpy`, `pandas`, `scipy`, `sympy`<br>**Control:** `control`, `tclab`, `simpy`<br>**Plotting:** `matplotlib`, `seaborn`, `ipympl`<br>**Jupyter:** `jupyter`, `jupyterlab`, `ipykernel`, `ipywidgets`, `nbconvert`, `jupyter-book`, `jupyter-resource-usage`, `ipytest`<br>**Tools:** `ruff`, `requests`, `tqdm`, `openpyxl`, `tabulate`, `h5py` | Standard Engineering, Data Analysis, Control Systems |
 | **Modern AI** | **Everything in Baseline +**<br>**Deep Learning:** `torch` (CUDA 12.4), `torchvision`, `jax`, `jaxlib`<br>**Ecosystem:** `transformers`, `lightning`, `einops`<br>**ML:** `scikit-learn`, `statsmodels`, `networkx` | Machine Learning, Deep Learning, Neural Networks |
 | **Full Data Science** | **Everything in AI +**<br>**Big Data:** `dask`, `polars`, `pyarrow`<br>**Viz:** `plotly`, `bokeh`, `scikit-image`<br>**Performance:** `numba` | Complex Data Viz, Image Processing, High-Performance Computing |
-| **Barebones** | **Python Only**<br>*No pre-installed libraries* | Custom Environments, Manual Control, Minimal Footprint |
+| **Barebones** | **Python Only**<br>*No pre-installed libraries*<br>*No Jupyter kernel registered* | Custom Environments, Manual Control, Minimal Footprint |
 
 ---
 
@@ -81,6 +81,8 @@ Want to change Python versions or install Deep Learning tools?
 | | `Modern AI` | Adds **PyTorch (CUDA 12.4)**, **JAX**, Scikit-learn. |
 | | `Full Data Science` | Adds Dask, Bokeh, Plotly, Numba (Large image). |
 | | `Barebones` | **Minimal**. Python only. Install what you need. |
+
+> **Note**: The Barebones tier provides a clean Python environment with no packages. If you need Jupyter notebooks, install them manually: `pip install jupyter jupyterlab ipykernel`
 | **LaTeX Support** | `Yes` / `No` | Adds ~2GB for generating PDF reports from notebooks. |
 
 ---

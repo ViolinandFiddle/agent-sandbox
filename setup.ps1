@@ -115,7 +115,7 @@ if (-not $Auto) {
     Write-Host "  [4] Barebones     (Python only - install packages yourself)"
     Write-Host ""
 
-    $BuildChoice = Read-Host "Enter your choice (1/2/3) [1]"
+    $BuildChoice = Read-Host "Enter your choice (1/2/3/4) [1]"
 
     switch ($BuildChoice) {
         "2" { $BuildType = "ai"; Write-Host "[OK] Selected Modern AI Tier" -ForegroundColor Green }
