@@ -9,14 +9,14 @@
 # If you need to run it manually: Right-click > Run with PowerShell
 # ==============================================================================
 
+# PARAMETERS
+# -Auto: Run non-interactively with defaults (Python 3.13, Miniforge, Basic, No LaTeX)
+param([switch]$Auto)
+
 # Configuration file path
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigFile = Join-Path $ScriptDir "config.json"
 $ParentDir = Split-Path -Parent $ScriptDir
-
-# PARAMETERS
-# -Auto: Run non-interactively with defaults (Python 3.13, Miniconda, Basic, No LaTeX)
-param([switch]$Auto)
 
 # ==============================================================================
 # CHECK IF RUNNING IN CONTAINER
@@ -89,59 +89,36 @@ else {
 }
 
 # ==============================================================================
-# STEP 2: CONDA DISTRIBUTION
+# STEP 2: PACKAGES (BUILD TYPE)
 # ==============================================================================
+
+# Miniforge (Mamba) is now hardcoded in Dockerfile
+# $CondaDist was removed as a variable option
 
 if (-not $Auto) {
     Write-Host ""
     Write-Host "================================================================" -ForegroundColor Cyan
-    Write-Host "  Step 2 of 4: Distribution" -ForegroundColor Cyan
+    Write-Host "  Step 2 of 3: Package Tiers" -ForegroundColor Cyan
     Write-Host "================================================================" -ForegroundColor Cyan
     Write-Host ""
-    Write-Host "  [1] Miniconda (Recommended) - Lightweight (~100MB)"
-    Write-Host "  [2] Anaconda (Full) - Heavyweight (~1GB, 250+ packages)"
+    Write-Host "  [1] PhD Baseline  (Scientific Python, Jupyter, Ruff)"
+    Write-Host "  [2] Modern AI     (Baseline + PyTorch CUDA 12.4, JAX)"
+    Write-Host "  [3] Full Data Science (AI + Dask, Numba, Bokeh, etc.)"
+    Write-Host "  [4] Barebones     (Python only - install packages yourself)"
     Write-Host ""
 
-    $DistChoice = Read-Host "Enter your choice (1/2) [1]"
-
-    switch ($DistChoice) {
-        "2" { $CondaDist = "anaconda"; Write-Host "[OK] Selected Anaconda (Full)" -ForegroundColor Green }
-        default { $CondaDist = "miniconda"; Write-Host "[OK] Selected Miniconda (default)" -ForegroundColor Green }
-    }
-}
-else {
-    $CondaDist = "miniconda"
-    Write-Host "[OK] Auto-selected Miniconda" -ForegroundColor Green
-}
-
-# ==============================================================================
-# STEP 3: BUILD TYPE
-# ==============================================================================
-
-if (-not $Auto) {
-    Write-Host ""
-    Write-Host "================================================================" -ForegroundColor Cyan
-    Write-Host "  Step 3 of 4: Build Type" -ForegroundColor Cyan
-    Write-Host "================================================================" -ForegroundColor Cyan
-    Write-Host ""
-    Write-Host "  [1] BASIC     - Minimal Python"
-    Write-Host "  [2] AI/SCIENCE - Full data science stack"
-    Write-Host ""
-
-    if ($CondaDist -eq "anaconda") {
-        Write-Host "  Note: With Anaconda, most libraries are already included." -ForegroundColor Yellow
-    }
-
-    $BuildChoice = Read-Host "Enter your choice (1/2) [1]"
+    $BuildChoice = Read-Host "Enter your choice (1/2/3) [1]"
 
     switch ($BuildChoice) {
-        "2" { $BuildType = "ai"; Write-Host "[OK] Selected AI/Science build" -ForegroundColor Green }
-        default { $BuildType = "basic"; Write-Host "[OK] Selected Basic build (default)" -ForegroundColor Green }
+        "2" { $BuildType = "ai"; Write-Host "[OK] Selected Modern AI Tier" -ForegroundColor Green }
+        "3" { $BuildType = "full"; Write-Host "[OK] Selected Full Data Science Tier" -ForegroundColor Green }
+        "4" { $BuildType = "barebones"; Write-Host "[OK] Selected Barebones Tier" -ForegroundColor Green }
+        default { $BuildType = "basic"; Write-Host "[OK] Selected PhD Baseline (default)" -ForegroundColor Green }
     }
 }
 else {
     $BuildType = "basic"
-    Write-Host "[OK] Auto-selected Basic build" -ForegroundColor Green
+    Write-Host "[OK] Auto-selected PhD Baseline" -ForegroundColor Green
 }
 
 # ==============================================================================
@@ -217,7 +194,7 @@ Write-Host "================================================================" -F
 
 $Config = @{
     python_version   = $PythonVersion
-    conda_dist       = $CondaDist
+    # conda_dist removed (hardcoded to miniforge)
     build_type       = $BuildType
     install_latex    = ($InstallLatex -eq "true")
     discovered_repos = $Repos
@@ -281,7 +258,6 @@ $DevContainerContent = @"
         "dockerfile": "Dockerfile",
         "args": {
             "PYTHON_VERSION": "$PythonVersion",
-            "CONDA_DIST": "$CondaDist",
             "BUILD_TYPE": "$BuildType",
             "INSTALL_LATEX": "$InstallLatex"
         }

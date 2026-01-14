@@ -27,19 +27,19 @@ PARENT_DIR="$(dirname "$SCRIPT_DIR")"
 
 if [ -f "$CONFIG_FILE" ]; then
     PYTHON_VERSION=$(jq -r '.python_version // "3.13"' "$CONFIG_FILE")
-    CONDA_DIST=$(jq -r '.conda_dist // "miniconda"' "$CONFIG_FILE")
+
     BUILD_TYPE=$(jq -r '.build_type // "basic"' "$CONFIG_FILE")
     INSTALL_LATEX=$(jq -r '.install_latex // false' "$CONFIG_FILE")
 else
     PYTHON_VERSION="3.13"
-    CONDA_DIST="miniconda"
+
     BUILD_TYPE="basic"
     INSTALL_LATEX="false"
 fi
 
 echo "📝 Generating devcontainer.json..."
 echo "   Python: ${PYTHON_VERSION}"
-echo "   Dist:   ${CONDA_DIST}"
+
 echo "   Build:  ${BUILD_TYPE}"
 echo "   LaTeX:  ${INSTALL_LATEX}"
 
@@ -115,7 +115,7 @@ cat > "${DEVCONTAINER_DIR}/devcontainer.json" << DEVCONTAINER_EOF
         "dockerfile": "Dockerfile",
         "args": {
             "PYTHON_VERSION": "${PYTHON_VERSION}",
-            "CONDA_DIST": "${CONDA_DIST}",
+
             "BUILD_TYPE": "${BUILD_TYPE}",
             "INSTALL_LATEX": "${INSTALL_LATEX}"
         }
