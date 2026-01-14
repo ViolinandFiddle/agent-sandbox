@@ -168,8 +168,14 @@ RUN echo "conda activate sandbox" >> /etc/bash.bashrc
 # ==============================================================================
 # Create a non-root user 'vscode' (standard for devcontainers) if it doesn't exist
 # The base image might not have it.
-RUN id -u vscode &>/dev/null || useradd -m -s /bin/bash vscode
+# Ensure vscode user exists (standard for devcontainers)
+RUN if ! id -u vscode > /dev/null 2>&1; then \
+    echo "Creating vscode user..."; \
+    groupadd -f vscode && \
+    useradd -m -s /bin/bash -g vscode vscode; \
+    else \
+    echo "vscode user already exists."; \
+    fi
 
-# Ensure vscode user owns the conda environment
 RUN chown -R vscode:vscode ${CONDA_DIR}/envs/sandbox
 
