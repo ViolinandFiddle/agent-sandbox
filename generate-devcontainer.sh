@@ -147,7 +147,8 @@ $(echo -e "$MOUNTS_JSON")
     ],
 
     // Post-create setup (git safety, workspace generation)
-    "postCreateCommand": "sudo dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh && sudo bash /workspaces/agent-sandbox/.devcontainer/post-create.sh",
+    // Uses polling loop to handle Windows mount lag robustly
+    "postCreateCommand": "bash -c 'echo \"🔍 Waiting for mount...\"; for i in \$(seq 1 10); do if [ -f /workspaces/agent-sandbox/.devcontainer/post-create.sh ]; then echo \"✓ Mount ready\"; break; fi; echo \"  Retry \$i/10...\"; sleep 1; done; sudo dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh 2>/dev/null || true; sudo bash /workspaces/agent-sandbox/.devcontainer/post-create.sh'",
 
     // Open in the sandbox folder
     "workspaceFolder": "/workspaces/agent-sandbox",
