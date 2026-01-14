@@ -102,17 +102,41 @@ Docker is the software that runs containers. Install it first:
 
 ### 2. Antigravity IDE (or VS Code)
 
-This setup works with:
-- **Antigravity** - Google's AI-powered IDE ([antigravity.google](https://antigravity.google))
-- **VS Code** - Microsoft's editor with Dev Containers extension
+You need an IDE that supports Dev Containers:
+- **Antigravity IDE** (Recommended)
+- **VS Code** with the **Dev Containers** extension installed
 
 **For Antigravity:**
-- Download from [antigravity.google](https://antigravity.google)
 - Dev containers are built-in (no extension needed)
 
 **For VS Code:**
-- Download from [code.visualstudio.com](https://code.visualstudio.com)
 - Install the "Dev Containers" extension (ms-vscode-remote.remote-containers)
+
+---
+
+## ⚡ Configuration: How to Start
+
+There are two ways to configure the sandbox:
+
+### Option A: One-Click Default (Fastest) 🚀
+Just open the folder and click **"Reopen in Container"**. The setup will automatically run with these safe defaults:
+
+| Setting | Default Value | Notes |
+|---------|---------------|-------|
+| **Python** | `3.13` | Latest version |
+| **Distribution** | `Miniconda` | Fast, lightweight |
+| **Build Type** | `Basic` | Python + pip + ipykernel |
+| **LaTeX** | `No` | Saving 2GB of space |
+
+### Option B: Custom Setup (Flexible) 🛠️
+If you need a specific Python version (e.g. 3.11) or the full AI stack:
+
+1. **Don't** click "Reopen in Container" yet.
+2. **Run the setup script manually** on your host machine:
+   - **Windows:** Right-click `setup.ps1` > Run with PowerShell
+   - **Mac/Linux:** Open terminal and run `./setup.sh`
+3. Answer the prompts to customize your environment.
+4. **Then** click "Reopen in Container". The automation will detect your saved config and use it!
 
 ---
 
@@ -466,11 +490,12 @@ Yes! Create separate folders:
 
 ### Q: How do I update the sandbox?
 
+**On your host machine** (not inside the container):
 ```bash
 cd agent-sandbox
 git pull
 ```
-Then rebuild the container.
+Then rebuild the container in Antigravity.
 
 ---
 

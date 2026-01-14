@@ -44,13 +44,14 @@
     // INITIALIZATION COMMAND
     // ==========================================================================
     // This runs ON YOUR HOST MACHINE before Docker build starts.
-    // We use this to run the interactive setup script that asks you:
-    //   - Which Python version do you want?
-    //   - Basic or AI-focused build?
-    //   - Install LaTeX packages?
-    //
-    // The script saves your choices to config.json which Dockerfile reads.
-    "initializeCommand": "bash ${localWorkspaceFolder}/setup.sh",
+    // The script discovers sibling repos and generates mounts for this file.
+    // NOTE: Using PowerShell for Windows compatibility. On Mac/Linux, 
+    // change to: "bash ${localWorkspaceFolder}/setup.sh"
+    "initializeCommand": {
+        "windows": "powershell -ExecutionPolicy Bypass -File ${localWorkspaceFolder}/setup.ps1 -Auto",
+        "linux": "bash ${localWorkspaceFolder}/setup.sh --auto",
+        "osx": "bash ${localWorkspaceFolder}/setup.sh --auto"
+    },
     // ==========================================================================
     // MOUNT CONFIGURATION
     // ==========================================================================

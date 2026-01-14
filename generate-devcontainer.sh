@@ -75,11 +75,13 @@ for repo in "${REPOS[@]}"; do
     if [ -n "$MOUNTS_JSON" ]; then
         MOUNTS_JSON+=",\n"
     fi
+    # Escape repo name for JSON (handle spaces and special chars)
+    escaped_repo=$(echo "$repo" | sed 's/\\/\\\\/g; s/"/\\"/g')
     # Bind mount for the repository
-    MOUNTS_JSON+="        \"source=\${localWorkspaceFolder}/../${repo},target=/workspaces/${repo},type=bind\""
+    MOUNTS_JSON+="        \"source=\${localWorkspaceFolder}/../${escaped_repo},target=/workspaces/${escaped_repo},type=bind\""
     MOUNTS_JSON+=$',\n'
     # tmpfs overlay for .git folder
-    MOUNTS_JSON+="        \"target=/workspaces/${repo}/.git,type=tmpfs\""
+    MOUNTS_JSON+="        \"target=/workspaces/${escaped_repo}/.git,type=tmpfs\""
 done
 
 # If no repos found, mounts will be empty
