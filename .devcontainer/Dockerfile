@@ -63,9 +63,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ==============================================================================
 # SECTION 2: USER CONFIGURATION (Setup early for permissions)
 # ==============================================================================
-# Create vscode user and group
-RUN groupadd -f vscode && \
-    useradd -m -s /bin/bash -g vscode vscode
+# The base image has an 'ubuntu' user with UID 1000.
+# We rename it to 'vscode' to match dev container standards and host UIDs.
+RUN groupmod -n vscode ubuntu && \
+    usermod -l vscode -d /home/vscode -m ubuntu && \
+    chown -R vscode:vscode /home/vscode
 
 # Allow passwordless sudo for vscode user
 RUN echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
@@ -174,5 +176,10 @@ RUN mamba run -n sandbox python -m ipykernel install \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"
 
 # Start in the sandbox environment automatically
-RUN echo "conda activate sandbox" >> /home/vscode/.bashrc
+RUN echo ". /opt/conda/etc/profile.d/conda.sh" >> /home/vscode/.bashrc && \
+    echo "conda activate sandbox" >> /home/vscode/.bashrc
+
+# IMPORTANT: Always end devcontainer Dockerfiles as ROOT.
+# The IDE will automatically switch to "remoteUser" (vscode) after it attaches.
+USER root
 

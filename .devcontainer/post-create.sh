@@ -26,6 +26,7 @@ trap 'echo "❌ ERROR: Post-create script failed at line $LINENO"; exit 1' ERR
 # Even if someone somehow gets past the tmpfs mask, these prevent damage.
 
 echo "🛡️  Setting up git safety guardrails..."
+echo "  [1/4] Configuring base git settings..."
 
 # Setting 1: Make git refuse to push by default (belt-and-suspenders)
 # Use the real git binary if wrapper already exists (container rebuild scenario)
@@ -49,6 +50,7 @@ fi
 # The real git is preserved but hidden for emergency use only.
 
 # Move the real git binary to a hidden location
+echo "  [2/4] Installing git blocking wrapper (requires sudo)..."
 if [ -f /usr/bin/git ] && [ ! -f /usr/bin/.git-real ]; then
     sudo mv /usr/bin/git /usr/bin/.git-real
     
@@ -104,6 +106,7 @@ echo "  ✓ Git blocking complete"
 
 echo ""
 echo "📂 Generating workspace file..."
+echo "  [3/4] Scanning for repositories..."
 
 WORKSPACE_FILE="/workspaces/agent-sandbox/workspace.code-workspace"
 
@@ -174,37 +177,7 @@ cat >> "$WORKSPACE_FILE" << 'WORKSPACE_FOOTER'
 WORKSPACE_FOOTER
 
 echo "  ✓ Workspace file created: workspace.code-workspace"
-
-# ==============================================================================
-# EXTENSION INSTALLATION FALLBACK
-# ==============================================================================
-# Sometimes extensions don't install via devcontainer.json.
-# This attempts to install them via command line as a backup.
-
-echo ""
-echo "🧩 Checking extensions..."
-
-# List of essential extensions
-EXTENSIONS=(
-    "ms-python.python"
-    "ms-python.vscode-pylance"
-    "ms-toolsai.jupyter"
-)
-
-# Note: This only works if the 'code' command is available
-# In some container setups, it's not available until the IDE attaches
-if command -v code &> /dev/null; then
-    for ext in "${EXTENSIONS[@]}"; do
-        if ! code --list-extensions 2>/dev/null | grep -q "$ext"; then
-            echo "  Installing: $ext"
-            code --install-extension "$ext" 2>/dev/null || true
-        else
-            echo "  ✓ Already installed: $ext"
-        fi
-    done
-else
-    echo "  ℹ  Extension CLI not available (will install when IDE attaches)"
-fi
+echo "  [4/4] Finishing setup..."
 
 # ==============================================================================
 # WELCOME MESSAGE

@@ -134,7 +134,7 @@ $(echo -e "$MOUNTS_JSON")
     ],
 
     // Post-create setup (git safety, workspace generation)
-    "postCreateCommand": "dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh && bash /workspaces/agent-sandbox/.devcontainer/post-create.sh",
+    "postCreateCommand": "sudo dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh && sudo bash /workspaces/agent-sandbox/.devcontainer/post-create.sh",
 
     // Open in the sandbox folder
     "workspaceFolder": "/workspaces/agent-sandbox",

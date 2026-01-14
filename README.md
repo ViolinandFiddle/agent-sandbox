@@ -13,8 +13,11 @@
 **Get running in 30 seconds:**
 
 1.  **Copy** this `agent-sandbox` folder next to your project repositories (see [Folder Structure](#-folder-structure)).
-2.  **Open** the `agent-sandbox` folder in **Antigravity**.
-3.  **Click "Reopen in Container"** when the notification appears.
+2.  **Run Setup** in the `agent-sandbox` folder to discover your repositories:
+    - **Windows:** Right-click `setup.ps1` → **Run with PowerShell**
+    - **Mac/Linux:** Run `./setup.sh`
+3.  **Open** the `agent-sandbox` folder in **Antigravity**.
+4.  **Click "Reopen in Container"** when the notification appears.
 
 The container will auto-configure with these **Production Defaults**:
 
