@@ -10,9 +10,7 @@
     // 2. Masks .git folders to prevent git operations
     // 3. Provides a safe sandbox for AI coding assistants
     // ==========================================================================
-
     "name": "Agent Sandbox",
-
     // Build configuration
     "build": {
         "context": "..",
@@ -23,7 +21,6 @@
             "INSTALL_LATEX": "false"
         }
     },
-
     // Mounts: Your repositories + tmpfs overlays on .git folders
     // These were auto-discovered from sibling directories
     //
@@ -38,13 +35,10 @@
         "source=${localWorkspaceFolder}/../controls-private,target=/workspaces/controls-private,type=bind",
         "target=/workspaces/controls-private/.git,type=tmpfs"
     ],
-
     // Post-create setup (git safety, workspace generation)
-    "postCreateCommand": "bash /workspaces/agent-sandbox/.devcontainer/post-create.sh",
-
+    "postCreateCommand": "dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh && bash /workspaces/agent-sandbox/.devcontainer/post-create.sh",
     // Open in the sandbox folder
     "workspaceFolder": "/workspaces/agent-sandbox",
-
     // IDE customizations (Antigravity/VS Code)
     "customizations": {
         "vscode": {
@@ -58,24 +52,22 @@
                 // CRITICAL: Git is disabled for safety
                 "git.enabled": false,
                 "git.autoRepositoryDetection": false,
-                "git.ignoredRepositories": ["*"],
-                
+                "git.ignoredRepositories": [
+                    "*"
+                ],
                 // Python environment
                 "python.defaultInterpreterPath": "/opt/conda/envs/sandbox/bin/python",
-                
                 // Auto-save enabled
                 "files.autoSave": "afterDelay",
                 "files.autoSaveDelay": 1000
             }
         }
     },
-
     // Environment markers
     "containerEnv": {
         "SANDBOX_ACTIVE": "true",
         "GIT_AUTHOR_EMAIL": "sandbox@localhost",
         "GIT_COMMITTER_EMAIL": "sandbox@localhost"
     },
-
     "remoteUser": "vscode"
 }

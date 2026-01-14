@@ -56,10 +56,26 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     htop \
     tree \
     locate \
+    dos2unix \
+    sudo \
     && rm -rf /var/lib/apt/lists/*
 
 # ==============================================================================
-# SECTION 2: LATEX INSTALLATION (OPTIONAL)
+# SECTION 2: USER CONFIGURATION (Setup early for permissions)
+# ==============================================================================
+# Create vscode user and group
+RUN groupadd -f vscode && \
+    useradd -m -s /bin/bash -g vscode vscode
+
+# Allow passwordless sudo for vscode user
+RUN echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
+    && chmod 0440 /etc/sudoers.d/vscode
+
+# Grant user ownership of Conda directory for writing environments
+RUN chown -R vscode:vscode ${CONDA_DIR}
+
+# ==============================================================================
+# SECTION 3: LATEX INSTALLATION (OPTIONAL - Requires Root)
 # ==============================================================================
 RUN if [ "$INSTALL_LATEX" = "true" ]; then \
     echo "📦 Installing LaTeX packages..." && \
@@ -73,16 +89,18 @@ RUN if [ "$INSTALL_LATEX" = "true" ]; then \
     fi
 
 # ==============================================================================
-# SECTION 3: CREATE PYTHON ENVIRONMENT
+# SECTION 4: CREATE PYTHON ENVIRONMENT (As User)
 # ==============================================================================
+# Switch to user to avoid permission issues and layer bloat
+USER vscode
+
 # Uses mamba (faster substitute for conda) from conda-forge
 RUN mamba create -n sandbox python=${PYTHON_VERSION} -y && mamba clean -afy
 
 # ==============================================================================
-# SECTION 4: INSTALL PYTHON PACKAGES
+# SECTION 5: INSTALL PYTHON PACKAGES (As User)
 # ==============================================================================
 # SHARED BASELINE (PhD Engineering Toolkit)
-# (Skipped for "barebones" builds)
 RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
     echo "📦 Installing Engineering Baseline packages..." && \
     mamba run -n sandbox pip install \
@@ -134,10 +152,7 @@ RUN if [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; then \
     einops; \
     fi
 
-# FULL ANACONDA BUILD (Installs 'anaconda' metapackage from conda-forge if available, or just large suite)
-# Note: 'anaconda' package is typically from defaults. On conda-forge, we use 'anaconda-client' or skip
-# to stay pure conda-forge. If user REALLY wants full anaconda, we must enable defaults (risking TOS).
-# For safety, we will map "full" to a "data-science-stack" equivalent on conda-forge.
+# FULL ANACONDA BUILD
 RUN if [ "$BUILD_TYPE" = "full" ]; then \
     echo "🐉 Installing Full Data Science Suite (Conda Forge edition)..." && \
     mamba install -n sandbox -y \
@@ -151,31 +166,13 @@ RUN if [ "$BUILD_TYPE" = "full" ]; then \
     fi
 
 # ==============================================================================
-# SECTION 5: REGISTER JUPYTER KERNEL
+# SECTION 6: REGISTER JUPYTER KERNEL & CONFIG
 # ==============================================================================
 RUN mamba run -n sandbox python -m ipykernel install \
     --prefix=${CONDA_DIR}/envs/sandbox \
     --name sandbox \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"
 
-# ==============================================================================
-# SECTION 6: AUTO-ACTIVATE ENVIRONMENT
-# ==============================================================================
-RUN echo "conda activate sandbox" >> /etc/bash.bashrc
-
-# ==============================================================================
-# SECTION 7: USER CONFIGURATION (Non-Root)
-# ==============================================================================
-# Create a non-root user 'vscode' (standard for devcontainers) if it doesn't exist
-# The base image might not have it.
-# Ensure vscode user exists (standard for devcontainers)
-RUN if ! id -u vscode > /dev/null 2>&1; then \
-    echo "Creating vscode user..."; \
-    groupadd -f vscode && \
-    useradd -m -s /bin/bash -g vscode vscode; \
-    else \
-    echo "vscode user already exists."; \
-    fi
-
-RUN chown -R vscode:vscode ${CONDA_DIR}/envs/sandbox
+# Start in the sandbox environment automatically
+RUN echo "conda activate sandbox" >> /home/vscode/.bashrc
 
