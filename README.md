@@ -26,13 +26,12 @@ The container will auto-configure with these **Production Defaults**:
 | **Python** | `3.13` | Latest stable features |
 | **Engine** | `Miniforge` | High-speed `mamba` solver & ToS compliant |
 | **Tier** | `PhD Baseline` | Includes `numpy`, `pandas`, `scipy`, `tclab`, `ruff` |
+
 | **Tier** | **Included Libraries** | **Best For** |
 | :--- | :--- | :--- |
-| **Tier** | **Included Libraries** | **Best For** |
-| :--- | :--- | :--- |
-| **PhD Baseline** | **Core:** `numpy`, `pandas`, `scipy`, `sympy`<br>**Control:** `control`, `tclab`, `simpy`<br>**Plotting:** `matplotlib`, `seaborn`, `ipympl` (Interactive)<br>**Tools:** `jupyterlab`, `ruff`, `jupyter-resource-usage`, `h5py` | Standard Engineering, Data Analysis, Control Systems |
+| **PhD Baseline** | **Core:** `numpy`, `pandas`, `scipy`, `sympy`<br>**Control:** `control`, `tclab`, `simpy`<br>**Plotting:** `matplotlib`, `seaborn`, `ipympl`<br>**Jupyter:** `jupyter`, `jupyterlab`, `ipykernel`, `ipywidgets`, `nbconvert`, `jupyter-book`, `jupyter-resource-usage`, `ipytest`<br>**Tools:** `ruff`, `requests`, `tqdm`, `openpyxl`, `tabulate`, `h5py` | Standard Engineering, Data Analysis, Control Systems |
 | **Modern AI** | **Everything in Baseline +**<br>**Deep Learning:** `torch` (CUDA 12.4), `torchvision`, `jax`, `jaxlib`<br>**Ecosystem:** `transformers`, `lightning`, `einops`<br>**ML:** `scikit-learn`, `statsmodels`, `networkx` | Machine Learning, Deep Learning, Neural Networks |
-| **Full Data Science** | **Everything in AI +**<br>**Big Data:** `dask`, `polars`, `pyarrow`<br>**Viz:** `plotly`, `bokeh`, `scikit-image`<br>**Speed:** `numba` | Complex Data Viz, Image Processing, High-Performance Computing |
+| **Full Data Science** | **Everything in AI +**<br>**Big Data:** `dask`, `polars`, `pyarrow`<br>**Viz:** `plotly`, `bokeh`, `scikit-image`<br>**Performance:** `numba` | Complex Data Viz, Image Processing, High-Performance Computing |
 | **Barebones** | **Python Only**<br>*No pre-installed libraries* | Custom Environments, Manual Control, Minimal Footprint |
 
 ---

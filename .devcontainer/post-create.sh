@@ -5,12 +5,16 @@
 # PURPOSE: This script runs INSIDE the container after it's created.
 # It sets up safety guardrails and prepares the workspace.
 #
+# CRITICAL: This file MUST have Unix (LF) line endings, not Windows (CRLF).
+# The setup scripts automatically convert this file using dos2unix before
+# execution. This is enforced by .gitattributes and the postCreateCommand.
+#
 # WHAT IT DOES:
 # 1. Configures git to prevent any pushes (safety)
-# 2. Creates an alias that warns users when they try to use git
+# 2. Creates a BLOCKING WRAPPER that prevents ALL git operations
+#    → This is a SECURITY FEATURE, not a bug. Git is intentionally disabled.
 # 3. Generates a workspace file listing all mounted repositories
-# 4. Installs extensions as a fallback (in case devcontainer.json failed)
-# 5. Displays a welcome message with instructions
+# 4. Displays a welcome message with instructions
 #
 # WHEN IT RUNS:
 # Automatically after the container is created (via postCreateCommand)
@@ -84,7 +88,13 @@ exit 1
 GITWRAPPER
 
     sudo chmod +x /usr/bin/git
+    
+    # Restrict permissions on the real git binary to prevent bypass attempts
+    # Only root can execute it (in case emergency recovery is needed)
+    sudo chmod 700 /usr/bin/.git-real
+    
     echo "  ✓ Git binary replaced with blocking wrapper"
+    echo "  ✓ Real git binary secured (root access only)"
 else
     echo "  ℹ  Git wrapper already installed or git not found"
 fi

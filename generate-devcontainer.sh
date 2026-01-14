@@ -66,6 +66,19 @@ done
 echo "   Total repos: ${#REPOS[@]}"
 
 # ==============================================================================
+# VALIDATE REPOSITORY NAMES
+# ==============================================================================
+# Check for characters that could cause issues in JSON generation.
+# The escaping logic handles most cases, but we warn about edge cases.
+
+for repo in "${REPOS[@]}"; do
+    if [[ "$repo" =~ [\"\\\\] ]]; then
+        echo "   ⚠ WARNING: Repository '$repo' contains quotes or backslashes"
+        echo "             These will be escaped in JSON, but verify the generated file."
+    fi
+done
+
+# ==============================================================================
 # GENERATE MOUNTS JSON
 # ==============================================================================
 

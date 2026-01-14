@@ -21,7 +21,12 @@ $ParentDir = Split-Path -Parent $ScriptDir
 # ==============================================================================
 # CHECK IF RUNNING IN CONTAINER
 # ==============================================================================
-# If we're already inside a container, skip setup (it already ran)
+# ELI5: This setup script runs on your HOST machine (Windows).
+#       But if you rebuild the container, PowerShell might try to run this
+#       script INSIDE the container. We detect this and skip to avoid errors.
+#
+# HOW: We check for /.dockerenv (Docker creates this) or SANDBOX_ACTIVE
+#      environment variable (set in devcontainer.json).
 
 if ((Test-Path "/.dockerenv") -or ($env:SANDBOX_ACTIVE -eq "true")) {
     Write-Host "Already inside container, skipping setup." -ForegroundColor Yellow
@@ -31,10 +36,13 @@ if ((Test-Path "/.dockerenv") -or ($env:SANDBOX_ACTIVE -eq "true")) {
 # ==============================================================================
 # CHECK IF ALREADY CONFIGURED
 # ==============================================================================
+# If config.json exists, ask the user if they want to reconfigure.
+# In -Auto mode, we respect the existing config and exit silently.
 
 if (Test-Path $ConfigFile) {
     if ($Auto) {
-        # prioritizing existing config in auto mode
+        # ELI5: In auto mode, we don't ask questions. If a config exists,
+        #       we assume it's correct and use it as-is.
         Write-Host "Using existing configuration." -ForegroundColor Cyan
         exit 0
     }

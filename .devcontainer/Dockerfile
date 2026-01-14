@@ -22,12 +22,18 @@ ARG DEBIAN_FRONTEND=noninteractive
 # ==============================================================================
 # ENVIRONMENT VARIABLES
 # ==============================================================================
+# These variables configure Python and Conda behavior inside the container
+
 # Ensure the sandbox environment is on the PATH
 ENV CONDA_DIR=/opt/conda
 ENV PATH="${CONDA_DIR}/envs/sandbox/bin:${PATH}"
-# Prevent Python from writing bytecode
+
+# Prevent Python from writing bytecode (.pyc files)
+# WHY: Reduces disk usage and prevents permission issues with mounted volumes
 ENV PYTHONDONTWRITEBYTECODE=1
-# Force Python to flush output immediately (good for logs)
+
+# Force Python to flush output immediately (unbuffered)
+# WHY: Ensures logs appear in real-time (critical for debugging in containers)
 ENV PYTHONUNBUFFERED=1
 
 # ==============================================================================
@@ -63,6 +69,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # ==============================================================================
 # SECTION 2: USER CONFIGURATION (Setup early for permissions)
 # ==============================================================================
+# ELI5: Docker images start as "root" (administrator). But we want to run as
+# a normal user (vscode) for security. However, only root can install packages.
+#
+# STRATEGY:
+#   1. Start as ROOT → Install system packages (apt, etc.)
+#   2. Switch to VSCODE → Install user packages (conda, pip)
+#   3. Switch back to ROOT → Let VS Code handle the final user switch
+#
+# WHY: This gives us the best of both worlds:
+#   - System packages are installed globally (need root)
+#   - Python packages are owned by vscode (no permission issues)
+#   - VS Code automatically becomes vscode user when it connects
+
 # The base image has an 'ubuntu' user with UID 1000.
 # We rename it to 'vscode' to match dev container standards and host UIDs.
 RUN groupmod -n vscode ubuntu && \
@@ -70,10 +89,12 @@ RUN groupmod -n vscode ubuntu && \
     chown -R vscode:vscode /home/vscode
 
 # Allow passwordless sudo for vscode user
+# WHY: Allows the user to install packages inside the container if needed
 RUN echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
     && chmod 0440 /etc/sudoers.d/vscode
 
 # Grant user ownership of Conda directory for writing environments
+# WHY: Without this, conda/mamba can't create or modify environments as vscode
 RUN chown -R vscode:vscode ${CONDA_DIR}
 
 # ==============================================================================
@@ -93,10 +114,13 @@ RUN if [ "$INSTALL_LATEX" = "true" ]; then \
 # ==============================================================================
 # SECTION 4: CREATE PYTHON ENVIRONMENT (As User)
 # ==============================================================================
-# Switch to user to avoid permission issues and layer bloat
+# Switch to vscode user to avoid permission issues
+# WHY: If we create the environment as root, vscode won't be able to modify it
 USER vscode
 
 # Uses mamba (faster substitute for conda) from conda-forge
+# The -afy flags: (a)ll unused packages, (f)orce, (y)es to prompts
+# WHY: Removes cached packages and indexes to minimize Docker image size
 RUN mamba create -n sandbox python=${PYTHON_VERSION} -y && mamba clean -afy
 
 # ==============================================================================
@@ -180,6 +204,8 @@ RUN echo ". /opt/conda/etc/profile.d/conda.sh" >> /home/vscode/.bashrc && \
     echo "conda activate sandbox" >> /home/vscode/.bashrc
 
 # IMPORTANT: Always end devcontainer Dockerfiles as ROOT.
-# The IDE will automatically switch to "remoteUser" (vscode) after it attaches.
+# WHY: VS Code's "remoteUser" setting handles the automatic switch to vscode.
+#      If we end as vscode, certain setup commands in devcontainer.json may fail.
+#      Dev containers expect to start as root, then switch to remoteUser.
 USER root
 

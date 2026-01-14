@@ -58,7 +58,7 @@ PARENT_DIR="$(dirname "$SCRIPT_DIR")"
 # ARGUMENT PARSING
 AUTO_MODE="false"
 for arg in "$@"; do
-    if [ "$arg" == "--auto" ]; then
+    if [ "$arg" = "--auto" ]; then
         AUTO_MODE="true"
     fi
 done
@@ -94,7 +94,12 @@ print_warning() {
 # ==============================================================================
 # CHECK IF RUNNING IN CONTAINER
 # ==============================================================================
-# If we're already inside a container, skip setup (it already ran)
+# ELI5: This setup script runs on your HOST machine (Mac/Linux/Windows).
+#       But if you rebuild the container, it might try to run again INSIDE
+#       the container. We detect this and skip setup to avoid errors.
+#
+# HOW: We check for /.dockerenv (a file Docker creates) or the SANDBOX_ACTIVE
+#      environment variable (which we set in devcontainer.json).
 
 if [ -f "/.dockerenv" ] || [ -n "$SANDBOX_ACTIVE" ]; then
     echo "Already inside container, skipping setup."
@@ -102,6 +107,8 @@ if [ -f "/.dockerenv" ] || [ -n "$SANDBOX_ACTIVE" ]; then
 fi
 
 # Check for non-interactive mode (e.g. when run by devcontainer.json in background)
+# ELI5: Sometimes this script is called automatically without a user present.
+#       In that case, we can't ask questions, so we use sensible defaults.
 if [ ! -t 0 ]; then
     echo "Using default configuration (non-interactive mode)."
     # Write default config if it doesn't exist
@@ -298,7 +305,6 @@ print_header "Saving Configuration..."
 cat > "$CONFIG_FILE" << EOF
 {
     "python_version": "${PYTHON_VERSION}",
-    "conda_dist": "${CONDA_DIST}",
     "build_type": "${BUILD_TYPE}",
     "install_latex": ${INSTALL_LATEX},
     "discovered_repos": $(printf '%s\n' "${REPOS[@]}" | jq -R . | jq -s .),
