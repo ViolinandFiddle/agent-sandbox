@@ -263,7 +263,7 @@ $DevContainerContent = @"
     // Build configuration
     "build": {
         "context": "..",
-        "dockerfile": "Dockerfile",
+        "dockerfile": ".devcontainer/Dockerfile",
         "args": {
             "PYTHON_VERSION": "$PythonVersion",
             "BUILD_TYPE": "$BuildType",
@@ -280,12 +280,14 @@ $DevContainerContent = @"
     // The devcontainer spec processes mounts sequentially, ensuring tmpfs
     // correctly overlays the bind-mounted .git directory.
     "mounts": [
+        "source=${localWorkspaceFolder},target=/workspaces/agent-sandbox,type=bind",
 $MountsString
     ],
 
     // Post-create setup (git safety, workspace generation)
     // Uses polling loop to handle Windows mount lag robustly
-    "postCreateCommand": "bash -c 'echo \`"🔍 Waiting for mount...\`"; for i in `$(seq 1 10); do if [ -f /workspaces/agent-sandbox/.devcontainer/post-create.sh ]; then echo \`"✓ Mount ready\`"; break; fi; echo \`"  Retry `$i/10...\`"; sleep 1; done; sudo dos2unix /workspaces/agent-sandbox/.devcontainer/post-create.sh 2>/dev/null || true; sudo bash /workspaces/agent-sandbox/.devcontainer/post-create.sh'",
+    // Improved error handling shows failures instead of hiding them
+    "postCreateCommand": "bash -c 'echo \`"🔍 Waiting for mount...\`"; SCRIPT=/workspaces/agent-sandbox/.devcontainer/post-create.sh; for i in `$(seq 1 10); do if [ -f `$SCRIPT ]; then echo \`"✓ Mount ready\`"; break; fi; echo \`"  Retry `$i/10...\`"; sleep 1; done; if [ -f `$SCRIPT ]; then sudo dos2unix `$SCRIPT 2>/dev/null || true; sudo bash `$SCRIPT || echo \`"⚠️ Post-create script failed with exit code `$?\`"; else echo \`"❌ ERROR: post-create.sh not found at `$SCRIPT\`"; fi'",
 
     // Open in the sandbox folder
     "workspaceFolder": "/workspaces/agent-sandbox",

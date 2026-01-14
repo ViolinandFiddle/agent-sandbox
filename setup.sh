@@ -202,7 +202,7 @@ esac
 if [ "$AUTO_MODE" = "false" ]; then
     echo ""
     echo -e "${CYAN}===============================================================${NC}"
-    echo -e "${CYAN}  Step 2 of 3: Package Tiers${NC}"
+    echo -e "${CYAN}  Step 2 of 4: Package Tiers${NC}"
     echo -e "${CYAN}===============================================================${NC}"
     echo ""
     echo "  [1] PhD Baseline  (Scientific Python, Jupyter, Ruff)"
@@ -231,7 +231,7 @@ esac
 if [ "$AUTO_MODE" = "false" ]; then
     echo ""
     echo -e "${CYAN}===============================================================${NC}"
-    echo -e "${CYAN}  Step 4 of 4: LaTeX Installation${NC}"
+    echo -e "${CYAN}  Step 3 of 4: LaTeX Installation${NC}"
     echo -e "${CYAN}===============================================================${NC}"
     echo ""
     echo "Do you want to install LaTeX for PDF document generation?"
