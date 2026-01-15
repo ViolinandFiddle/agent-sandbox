@@ -1,22 +1,82 @@
 # ==============================================================================
-# AGENT SANDBOX - Windows Setup Script (PowerShell)
+# AGENT SANDBOX - Windows Setup Script
 # ==============================================================================
-# PURPOSE: Configures the sandbox environment on Windows.
+# PURPOSE: Configures the Agent Sandbox for your Windows machine.
+#
+# WHAT IT DOES:
+#   1. Prompts you for Python version and package tier preferences
+#   2. Discovers sibling Git repositories to mount
+#   3. Generates config.json (your preferences)
+#   4. Generates .devcontainer/devcontainer.json (container settings)
+#   5. Generates workspace.code-workspace (multi-folder workspace)
+#
+# USAGE: Right-click this file and select "Run with PowerShell"
+#        Or run: .\setup.ps1 [-Help] [-Version] [-Auto]
 # ==============================================================================
 
-param([switch]$Auto)
+param(
+    [switch]$Auto,
+    [switch]$Help,
+    [switch]$Version
+)
 
+$ScriptVersion = "1.0.0"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ConfigFile = Join-Path $ScriptDir "config.json"
+$WorkspaceFile = Join-Path $ScriptDir "workspace.code-workspace"
 $ParentDir = Split-Path -Parent $ScriptDir
 
-# Check Container Context
+# ------------------------------------------------------------------------------
+# HELP & VERSION
+# ------------------------------------------------------------------------------
+
+if ($Help) {
+    Write-Host "Agent Sandbox Setup Script" -ForegroundColor Cyan
+    Write-Host ""
+    Write-Host "Usage: .\setup.ps1 [OPTIONS]"
+    Write-Host ""
+    Write-Host "Options:"
+    Write-Host "  -Help       Show this help message"
+    Write-Host "  -Version    Show version information"
+    Write-Host "  -Auto       Non-interactive mode with defaults"
+    Write-Host ""
+    Write-Host "This script configures the Agent Sandbox development container."
+    Write-Host "Run it from outside the container on your host machine."
+    exit 0
+}
+
+if ($Version) {
+    Write-Host "Agent Sandbox v$ScriptVersion"
+    exit 0
+}
+
+# ------------------------------------------------------------------------------
+# PRE-FLIGHT CHECKS
+# ------------------------------------------------------------------------------
+
+# Check if running inside container
 if ((Test-Path "/.dockerenv") -or ($env:SANDBOX_ACTIVE -eq "true")) {
     Write-Host "Already inside container, skipping setup." -ForegroundColor Yellow
     exit 0
 }
 
-# Check Existing Config
+# Check Docker is installed and running
+try {
+    $null = docker info 2>&1
+    if ($LASTEXITCODE -ne 0) { throw }
+}
+catch {
+    Write-Host ""
+    Write-Host "ERROR: Docker is not running." -ForegroundColor Red
+    Write-Host "Please start Docker Desktop and try again." -ForegroundColor Red
+    Write-Host "Download: https://www.docker.com/products/docker-desktop/" -ForegroundColor Yellow
+    exit 1
+}
+
+# ------------------------------------------------------------------------------
+# CHECK EXISTING CONFIG
+# ------------------------------------------------------------------------------
+
 if (Test-Path $ConfigFile) {
     if ($Auto) {
         Write-Host "Using existing configuration." -ForegroundColor Cyan
@@ -31,6 +91,10 @@ if (Test-Path $ConfigFile) {
     }
 }
 
+# ------------------------------------------------------------------------------
+# SETUP WIZARD
+# ------------------------------------------------------------------------------
+
 Clear-Host
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  AGENT SANDBOX - Setup Wizard                                 " -ForegroundColor Cyan
@@ -39,22 +103,26 @@ Write-Host ""
 
 # Step 1: Python Version
 if (-not $Auto) {
-    Write-Host "Step 1: Python Version (Default: 3.13)" -ForegroundColor Cyan
-    $PythonChoice = Read-Host "Enter choice (1=3.11, 2=3.12, 3=3.13) [3]"
+    Write-Host "Step 1: Python Version" -ForegroundColor Cyan
+    Write-Host "[1] Python 3.11"
+    Write-Host "[2] Python 3.12"
+    Write-Host "[3] Python 3.13 (Default)"
+    $PythonChoice = Read-Host "Enter choice [3]"
     switch ($PythonChoice) {
         "1" { $PythonVersion = "3.11" }
         "2" { $PythonVersion = "3.12" }
         default { $PythonVersion = "3.13" }
     }
-} else { $PythonVersion = "3.13" }
+}
+else { $PythonVersion = "3.13" }
 
-# Step 2: Build Type
+# Step 2: Package Tier
 if (-not $Auto) {
     Write-Host "`nStep 2: Package Tier" -ForegroundColor Cyan
-    Write-Host "[1] PhD Baseline (Default)"
-    Write-Host "[2] Modern AI"
-    Write-Host "[3] Full Data Science"
-    Write-Host "[4] Barebones"
+    Write-Host "[1] PhD Baseline - NumPy, Pandas, Matplotlib, Jupyter (Default)"
+    Write-Host "[2] Modern AI    - Adds PyTorch, Transformers, JAX"
+    Write-Host "[3] Full Suite   - Adds Dask, Polars, Plotly"
+    Write-Host "[4] Barebones    - Python only, no packages"
     $BuildChoice = Read-Host "Enter choice [1]"
     switch ($BuildChoice) {
         "2" { $BuildType = "ai" }
@@ -62,59 +130,76 @@ if (-not $Auto) {
         "4" { $BuildType = "barebones" }
         default { $BuildType = "basic" }
     }
-} else { $BuildType = "basic" }
+}
+else { $BuildType = "basic" }
 
 # Step 3: LaTeX
 if (-not $Auto) {
-    Write-Host "`nStep 3: LaTeX Support" -ForegroundColor Cyan
+    Write-Host "`nStep 3: LaTeX Support (adds ~2GB to image)" -ForegroundColor Cyan
     $LatexChoice = Read-Host "Install LaTeX? (y/N) [N]"
     $InstallLatex = ($LatexChoice -match "^[Yy]$") ? "true" : "false"
-} else { $InstallLatex = "false" }
+}
+else { $InstallLatex = "false" }
 
-# Discover Repos
+# ------------------------------------------------------------------------------
+# DISCOVER SIBLING REPOSITORIES
+# ------------------------------------------------------------------------------
+
 Write-Host "`nDiscovering Repositories..." -ForegroundColor Cyan
 $Repos = @()
 Get-ChildItem -Path $ParentDir -Directory | ForEach-Object {
     $DirName = $_.Name
     if ($DirName -ne "agent-sandbox" -and (Test-Path (Join-Path $_.FullName ".git"))) {
         $Repos += $DirName
-        Write-Host "  [OK] Found: $DirName" -ForegroundColor Green
+        Write-Host "  Found: $DirName" -ForegroundColor Green
     }
 }
 
-# Save Config
+if ($Repos.Count -eq 0) {
+    Write-Host "  No sibling repositories found." -ForegroundColor Yellow
+    Write-Host "  Place your Git repos next to agent-sandbox folder." -ForegroundColor Yellow
+}
+
+# ------------------------------------------------------------------------------
+# SAVE CONFIG.JSON
+# ------------------------------------------------------------------------------
+
 $Config = @{
-    python_version = $PythonVersion
-    build_type = $BuildType
-    install_latex = ($InstallLatex -eq "true")
+    python_version   = $PythonVersion
+    build_type       = $BuildType
+    install_latex    = ($InstallLatex -eq "true")
     discovered_repos = $Repos
-    created_at = (Get-Date -Format "o")
+    created_at       = (Get-Date -Format "o")
 } | ConvertTo-Json -Depth 3
 $Config | Out-File -FilePath $ConfigFile -Encoding UTF8
+Write-Host "`nSaved: config.json" -ForegroundColor Green
 
-# Generate devcontainer.json
-Write-Host "`n> Generating devcontainer.json..."
+# ------------------------------------------------------------------------------
+# GENERATE DEVCONTAINER.JSON
+# ------------------------------------------------------------------------------
+
 $DevContainerFile = Join-Path (Join-Path $ScriptDir ".devcontainer") "devcontainer.json"
 
+# Build mounts array
 $MountsList = @()
 foreach ($Repo in $Repos) {
     $EscapedRepo = $Repo -replace '\\', '\\' -replace '"', '\"'
-    $MountsList += "        `"source=`${localWorkspaceFolder}/../$EscapedRepo,target=/workspaces/$EscapedRepo,type=bind`""
+    $MountsList += "        `"source=`$`{localWorkspaceFolder`}/../$EscapedRepo,target=/workspaces/$EscapedRepo,type=bind`""
     $MountsList += "        `"target=/workspaces/$EscapedRepo/.git,type=tmpfs`""
 }
 if ($MountsList.Count -eq 0) {
-    $MountsString = "        // No sibling repositories detected."
-} else {
+    $MountsString = ""
+}
+else {
     $MountsString = $MountsList -join ",`n"
 }
 
-# Simplified devcontainer.json template
 $DevContainerContent = @"
 {
     "name": "Agent Sandbox",
     "build": {
         "context": "..",
-        "dockerfile": ".devcontainer/Dockerfile",
+        "dockerfile": "Dockerfile",
         "args": {
             "PYTHON_VERSION": "$PythonVersion",
             "BUILD_TYPE": "$BuildType",
@@ -122,14 +207,16 @@ $DevContainerContent = @"
         }
     },
     "mounts": [
-        "source=${localWorkspaceFolder},target=/workspaces/agent-sandbox,type=bind",
 $MountsString
     ],
-    "postCreateCommand": "bash .devcontainer/post-create.sh",
     "workspaceFolder": "/workspaces/agent-sandbox",
     "customizations": {
         "vscode": {
-            "extensions": ["ms-python.python", "ms-python.vscode-pylance", "ms-toolsai.jupyter"],
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-toolsai.jupyter"
+            ],
             "settings": {
                 "git.enabled": false,
                 "git.autoRepositoryDetection": false,
@@ -147,4 +234,42 @@ $MountsString
 "@
 
 $DevContainerContent | Out-File -FilePath $DevContainerFile -Encoding UTF8
-Write-Host "  [OK] Setup complete! Open in Antigravity/VS Code." -ForegroundColor Green
+Write-Host "Saved: .devcontainer/devcontainer.json" -ForegroundColor Green
+
+# ------------------------------------------------------------------------------
+# GENERATE WORKSPACE.CODE-WORKSPACE
+# ------------------------------------------------------------------------------
+
+$WorkspaceFolders = @()
+$WorkspaceFolders += @{ name = "Agent Sandbox"; path = "." }
+foreach ($Repo in $Repos) {
+    $WorkspaceFolders += @{ name = $Repo; path = "/workspaces/$Repo" }
+}
+
+$WorkspaceContent = @{
+    folders  = $WorkspaceFolders
+    settings = @{
+        "git.enabled"                   = $false
+        "git.autoRepositoryDetection"   = $false
+        "python.defaultInterpreterPath" = "/opt/conda/envs/sandbox/bin/python"
+        "files.autoSave"                = "afterDelay"
+    }
+} | ConvertTo-Json -Depth 3
+
+$WorkspaceContent | Out-File -FilePath $WorkspaceFile -Encoding UTF8
+Write-Host "Saved: workspace.code-workspace" -ForegroundColor Green
+
+# ------------------------------------------------------------------------------
+# DONE
+# ------------------------------------------------------------------------------
+
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host "  Setup Complete!                                              " -ForegroundColor Green
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "Next Steps:" -ForegroundColor Cyan
+Write-Host "  1. Open this folder in VS Code or Antigravity"
+Write-Host "  2. Click 'Reopen in Container' when prompted"
+Write-Host "  3. Wait for the container to build (first time takes a few minutes)"
+Write-Host ""
