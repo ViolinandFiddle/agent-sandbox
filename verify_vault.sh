@@ -28,20 +28,20 @@ FAIL_COUNT=0
 echo "🔍 Checking Git blocking mechanism..."
 if git status 2>&1 | grep -q "disabled"; then
     echo "   ✅ Git is blocked"
-    ((PASS_COUNT++))
+    PASS_COUNT=$((PASS_COUNT + 1))
 else
     echo "   ❌ Git is NOT blocked!"
-    ((FAIL_COUNT++))
+    FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
 # Check 2: Sandbox environment
 echo "🔍 Checking sandbox environment..."
 if [ "$SANDBOX_ACTIVE" = "true" ]; then
     echo "   ✅ SANDBOX_ACTIVE=true"
-    ((PASS_COUNT++))
+    PASS_COUNT=$((PASS_COUNT + 1))
 else
     echo "   ❌ SANDBOX_ACTIVE is not set!"
-    ((FAIL_COUNT++))
+    FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
 # Check 3: Non-root user
@@ -49,10 +49,10 @@ echo "🔍 Checking container user..."
 CURRENT_USER=$(whoami)
 if [ "$CURRENT_USER" = "vscode" ]; then
     echo "   ✅ Running as user: vscode"
-    ((PASS_COUNT++))
+    PASS_COUNT=$((PASS_COUNT + 1))
 else
     echo "   ⚠️  Running as: $CURRENT_USER (expected: vscode)"
-    ((FAIL_COUNT++))
+    FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
 # Check 4: Python environment
@@ -60,10 +60,10 @@ echo "🔍 Checking Python environment..."
 if which python | grep -q "sandbox"; then
     PYTHON_VERSION=$(python --version 2>&1)
     echo "   ✅ Sandbox Python: $PYTHON_VERSION"
-    ((PASS_COUNT++))
+    PASS_COUNT=$((PASS_COUNT + 1))
 else
     echo "   ❌ Sandbox Python not active!"
-    ((FAIL_COUNT++))
+    FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
 # Summary

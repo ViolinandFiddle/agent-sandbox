@@ -128,6 +128,7 @@ RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"; \
     fi
 
-# Auto-activate sandbox environment
-RUN echo ". /opt/conda/etc/profile.d/conda.sh" >> /home/vscode/.bashrc && \
-    echo "conda activate sandbox" >> /home/vscode/.bashrc
+# Auto-activate sandbox environment for all shell types
+RUN echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.bashrc && \
+    echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.bash_profile && \
+    echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.profile
