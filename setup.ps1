@@ -104,17 +104,17 @@ Write-Host ""
 # Step 1: Python Version
 if (-not $Auto) {
     Write-Host "Step 1: Python Version" -ForegroundColor Cyan
-    Write-Host "[1] Python 3.11"
+    Write-Host "[1] Python 3.11 (Recommended for ML)"
     Write-Host "[2] Python 3.12"
-    Write-Host "[3] Python 3.13 (Default)"
-    $PythonChoice = Read-Host "Enter choice [3]"
+    Write-Host "[3] Python 3.13"
+    $PythonChoice = Read-Host "Enter choice [1]"
     switch ($PythonChoice) {
-        "1" { $PythonVersion = "3.11" }
         "2" { $PythonVersion = "3.12" }
-        default { $PythonVersion = "3.13" }
+        "3" { $PythonVersion = "3.13" }
+        default { $PythonVersion = "3.11" }
     }
 }
-else { $PythonVersion = "3.13" }
+else { $PythonVersion = "3.11" }
 
 # Step 2: Package Tier
 if (-not $Auto) {
@@ -140,6 +140,27 @@ if (-not $Auto) {
     $InstallLatex = ($LatexChoice -match "^[Yy]$") ? "true" : "false"
 }
 else { $InstallLatex = "false" }
+
+# Resource Check
+Write-Host "`nChecking Resources..." -ForegroundColor Cyan
+try {
+    $DockerMem = docker info --format '{{.MemTotal}}'
+    if ($DockerMem -lt 7516192768 -and ($BuildType -eq "ai" -or $BuildType -eq "full")) {
+        Write-Host "⚠️  WARNING: Low Docker Memory detected ($([math]::round($DockerMem / 1GB, 1)) GB)" -ForegroundColor Yellow
+        Write-Host "   The AI and Full suites require at least 8GB of RAM for a reliable build." -ForegroundColor Yellow
+        Write-Host "   Please increase memory in Docker Desktop: Settings -> Resources -> Memory." -ForegroundColor Yellow
+        $Continue = Read-Host "   Continue anyway? (y/N) [N]"
+        if ($Continue -ne "y" -and $Continue -ne "Y") {
+            exit 1
+        }
+    }
+    else {
+        Write-Host "  Docker Memory: $([math]::round($DockerMem / 1GB, 1)) GB - OK" -ForegroundColor Green
+    }
+}
+catch {
+    Write-Host "  Could not determine Docker memory limits. Ensure Docker is running." -ForegroundColor Yellow
+}
 
 # ------------------------------------------------------------------------------
 # DISCOVER SIBLING REPOSITORIES
@@ -228,8 +249,7 @@ $MountsString
         "SANDBOX_ACTIVE": "true",
         "GIT_AUTHOR_EMAIL": "sandbox@localhost",
         "GIT_COMMITTER_EMAIL": "sandbox@localhost"
-    },
-    "remoteUser": "vscode"
+    }
 }
 "@
 
@@ -273,3 +293,5 @@ Write-Host "  1. Open this folder in VS Code or Antigravity"
 Write-Host "  2. Click 'Reopen in Container' when prompted"
 Write-Host "  3. Wait for the container to build (first time takes a few minutes)"
 Write-Host ""
+Write-Host "Press any key to exit..." -ForegroundColor DarkGray
+$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")

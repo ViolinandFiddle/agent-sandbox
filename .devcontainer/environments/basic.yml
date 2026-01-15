@@ -1,0 +1,32 @@
+name: sandbox
+channels:
+  - conda-forge
+dependencies:
+  # Core Scientific Stack
+  - numpy
+  - pandas
+  - scipy
+  - sympy
+  - matplotlib
+  - seaborn
+  - ipympl
+  # Jupyter Ecosystem
+  - jupyter
+  - jupyterlab
+  - ipykernel
+  - ipywidgets
+  - nbconvert
+  # Development Tools
+  - ruff
+  - requests
+  - tqdm
+  - openpyxl
+  - tabulate
+  - h5py
+  # pip-only packages
+  - pip
+  - pip:
+      - tclab
+      - simpy
+      - control
+      - jupyter-book

@@ -12,6 +12,9 @@ Agent Sandbox provides a containerized environment where AI agents can safely re
 
 ## ⚡ Quick Start
 
+> [!NOTE]
+> **Extensions**: You must manually add your desired extensions (the container starts with none; install them from your local environment). **Ensure no Git extensions are added** to maintain the sandbox's integrity.
+
 ### 1. Prerequisites
 *   **Docker Desktop**: Must be installed and running.
 *   **IDE**: [Antigravity](https://antigravity.dev/) (Recommended) or **VS Code** with the *Dev Containers* extension.
@@ -27,7 +30,7 @@ Agent Sandbox provides a containerized environment where AI agents can safely re
 2.  **Initialize**:
     *   **Windows**: Right-click `setup.ps1` → *Run with PowerShell*.
     *   **macOS/Linux**: Run `./setup.sh` in your terminal.
-    *   *Note: Select your preferred Python version (3.11, 3.12, or 3.13) during this step.*
+    *   *Note: Select your preferred Python version (3.11 Recommended, 3.12, or 3.13) during this step.*
 3.  **Launch**:
     *   Open `agent-sandbox` in your IDE.
     *   Click **Reopen in Container** when prompted. Or, click blue button in bottom-left corner and select "Reopen in Container".
@@ -69,7 +72,7 @@ Agent Sandbox provides a containerized environment where AI agents can safely re
 | **Binary Block** | The `git` command is replaced by a script that prevents execution. |
 | **Shadow Mounts** | Sibling `.git` folders are mounted as `tmpfs` (empty/hidden) in the container. |
 | **IDE Shield** | Workspace settings explicitly set `git.enabled: false`. |
-| **User Isolation** | Runs as a non-root `vscode` user to limit system-level impact. |
+| **User Isolation** | Runs as root for simplified permissions. |
 
 ---
 
@@ -101,8 +104,8 @@ Choose your environment during setup to balance image size and capability:
 | :--- | :--- | :--- |
 | **Barebones** | `barebones` | Clean Python environment only. |
 | **PhD Baseline** | `basic` | NumPy, Pandas, SciPy, Matplotlib, Jupyter (Default). |
-| **Modern AI** | `ai` | + PyTorch, Transformers, JAX, Lightning. |
-| **Full Suite** | `full` | + Dask, Polars, Plotly, PyArrow. |
+| **Modern AI** | `ai` | + PyTorch (GPU/CPU), Transformers, JAX, Lightning. |
+| **Full Suite** | `full` | + Dask, Polars, Plotly, PyArrow, Bokeh, Numba. |
 
 ---
 
@@ -115,7 +118,36 @@ To update Python versions, package tiers, or scan for new repositories:
 
 ---
 
+## ✅ Verifying Installation
+
+Verify the security and integrity of your sandbox by running the verification script **inside the container**:
+
+```bash
+./verify_environment.sh
+```
+
+This script validates:
+*   Git blocking mechanism
+*   Package installations (per tier)
+*   Jupyter kernel registration
+*   Controls environment (IDAES/Pyomo)
+
+---
+
 ## ❓ Troubleshooting
+
+### 💡 Low-RAM Laptops (≤16GB)
+
+If you experience slow builds or memory issues, configure WSL2 to limit memory usage:
+
+1. Create/edit `C:\Users\<YourUsername>\.wslconfig`
+2. Add the following content:
+   ```ini
+   [wsl2]
+   memory=8GB
+   swap=4GB
+   ```
+3. Restart WSL: Run `wsl --shutdown` then reopen Docker Desktop.
 
 ### Docker is not running
 Ensure Docker Desktop is active. If errors persist, restart the Docker daemon.
@@ -138,7 +170,7 @@ Close the container or IDE, then use your **Host machine's terminal**. This sepa
 ### config.json (Example)
 ```json
 {
-    "python_version": "3.13",
+    "python_version": "3.11",
     "build_type": "basic",
     "install_latex": false,
     "discovered_repos": ["my-project-1", "my-project-2"],

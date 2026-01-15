@@ -1,0 +1,16 @@
+# Full Data Science tier - extends ai.yml
+name: sandbox
+channels:
+  - conda-forge
+dependencies:
+  # Big Data
+  - dask
+  - polars
+  - pyarrow
+  # Visualization
+  - bokeh
+  - plotly
+  # Performance
+  - numba
+  # Image processing
+  - scikit-image

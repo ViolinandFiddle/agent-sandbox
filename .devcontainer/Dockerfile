@@ -3,26 +3,26 @@
 # ==============================================================================
 # A secure, isolated Python development environment for AI coding assistants.
 #
-# BASE IMAGE:  continuumio/miniconda3:latest
+# BASE IMAGE:  condaforge/miniforge3:25.11.0-0
 # BUILD ARGS:
-#   - PYTHON_VERSION: Python version for the sandbox (default: 3.13)
+#   - PYTHON_VERSION: Python version for the sandbox (default: 3.11)
 #   - BUILD_TYPE:     Package tier (barebones|basic|ai|full)
 #   - INSTALL_LATEX:  Whether to install LaTeX tools (true|false)
 #
 # SECURITY:
 #   - Git is disabled at build time to prevent accidental commits
-#   - Runs as non-root 'vscode' user
+#   - Runs as root for simplicity
 # ==============================================================================
 
-FROM continuumio/miniconda3:latest
+FROM condaforge/miniforge3:25.11.0-0
 
 # OCI Image Labels
 LABEL org.opencontainers.image.title="Agent Sandbox"
 LABEL org.opencontainers.image.description="Secure Python environment for AI coding assistants with Git disabled"
-LABEL org.opencontainers.image.version="1.0.0"
-LABEL org.opencontainers.image.source="https://github.com/your-org/agent-sandbox"
+LABEL org.opencontainers.image.version="2.0.0"
+LABEL org.opencontainers.image.source="https://github.com/ViolinandFiddle/agent-sandbox"
 
-ARG PYTHON_VERSION=3.13
+ARG PYTHON_VERSION=3.11
 ARG BUILD_TYPE=basic
 ARG INSTALL_LATEX=false
 ARG DEBIAN_FRONTEND=noninteractive
@@ -32,6 +32,7 @@ ENV CONDA_DIR=/opt/conda
 ENV PATH="${CONDA_DIR}/envs/sandbox/bin:${PATH}"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV SANDBOX_ACTIVE=true
 
 # ==============================================================================
 # SYSTEM PACKAGES
@@ -54,19 +55,6 @@ RUN mv /usr/bin/git /usr/bin/.git-real \
     && chmod +x /usr/bin/git
 
 # ==============================================================================
-# USER SETUP (vscode)
-# ==============================================================================
-# Create a non-root 'vscode' user with UID 1000 for VS Code/Antigravity
-ARG USER_UID=1000
-ARG USER_GID=1000
-
-RUN groupadd --gid ${USER_GID} vscode \
-    && useradd --uid ${USER_UID} --gid ${USER_GID} -m vscode \
-    && echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
-    && chmod 0440 /etc/sudoers.d/vscode \
-    && chown -R vscode:vscode ${CONDA_DIR}
-
-# ==============================================================================
 # OPTIONAL: LATEX
 # ==============================================================================
 RUN if [ "$INSTALL_LATEX" = "true" ]; then \
@@ -77,47 +65,73 @@ RUN if [ "$INSTALL_LATEX" = "true" ]; then \
     fi
 
 # ==============================================================================
-# PYTHON ENVIRONMENT
+# COPY ENVIRONMENT FILES
 # ==============================================================================
-USER vscode
+COPY .devcontainer/environments/ /tmp/environments/
 
-# Create isolated conda environment
-RUN conda create -n sandbox python=${PYTHON_VERSION} -y && conda clean -afy
+# ==============================================================================
+# MAMBA CONFIGURATION
+# ==============================================================================
+RUN conda config --set channel_priority strict --system
 
-# PhD Baseline tier (default)
+# ==============================================================================
+# SANDBOX ENVIRONMENT (Layered by BUILD_TYPE)
+# ==============================================================================
+
+# Layer 1: Barebones - Python only
+RUN echo "📦 Creating sandbox environment with Python ${PYTHON_VERSION}..." && \
+    mamba create -n sandbox python=${PYTHON_VERSION} -y && \
+    mamba clean -afy
+
+# Layer 2: PhD Baseline packages (if not barebones)
 RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
     echo "📦 Installing PhD Baseline packages..." && \
-    conda run -n sandbox pip install --no-cache-dir \
-    numpy pandas scipy sympy matplotlib seaborn ipympl \
-    jupyter jupyterlab ipykernel ipywidgets nbconvert jupyter-book \
-    ruff requests tqdm openpyxl tabulate tclab simpy control h5py; \
+    mamba env update -n sandbox -f /tmp/environments/basic.yml && \
+    mamba clean -afy; \
     fi
 
-# AI tier (adds ML/DL frameworks)
+# Layer 3: AI/ML packages (if ai or full)
 RUN if [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; then \
-    echo "🧠 Installing AI Stack..." && \
-    conda run -n sandbox pip install --no-cache-dir \
-    torch torchvision torchaudio && \
-    conda run -n sandbox pip install --no-cache-dir \
-    scikit-learn networkx jax jaxlib statsmodels transformers lightning einops; \
+    echo "🧠 Installing AI Stack (PyTorch, JAX, Transformers)..." && \
+    mamba env update -n sandbox -f /tmp/environments/ai.yml && \
+    mamba clean -afy; \
     fi
 
-# Full Data Science tier (adds big data tools)
+# Layer 4: Full Data Science suite (if full)
 RUN if [ "$BUILD_TYPE" = "full" ]; then \
     echo "📊 Installing Data Science Suite..." && \
-    conda install -n sandbox -y \
-    dask numba bokeh plotly scikit-image polars pyarrow && \
-    conda clean -afy; \
+    mamba env update -n sandbox -f /tmp/environments/full.yml && \
+    mamba clean -afy; \
     fi
 
 # Register Jupyter Kernel
 RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
-    conda run -n sandbox python -m ipykernel install \
+    mamba run -n sandbox python -m ipykernel install \
     --prefix=${CONDA_DIR}/envs/sandbox \
     --name sandbox \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"; \
     fi
 
 # Auto-activate sandbox environment
-RUN echo ". /opt/conda/etc/profile.d/conda.sh" >> /home/vscode/.bashrc && \
-    echo "conda activate sandbox" >> /home/vscode/.bashrc
+RUN echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /root/.bashrc
+
+# ==============================================================================
+# SECONDARY ENVIRONMENT: CONTROLS (Python 3.10)
+# ==============================================================================
+
+# Create controls environment from YAML
+RUN echo "📦 Creating controls environment..." && \
+    mamba env create -f /tmp/environments/controls.yml && \
+    mamba clean -afy
+
+# Initialize shell for mamba activation
+RUN mamba shell init --shell bash --root-prefix=${CONDA_DIR}
+
+# Register controls environment as a Jupyter kernel
+RUN ${CONDA_DIR}/envs/controls/bin/python -m ipykernel install \
+    --prefix=${CONDA_DIR} \
+    --name controls \
+    --display-name "Python 3.10 (Controls)" || echo "Warning: Kernel registration failed."
+
+# Cleanup temporary files
+RUN rm -rf /tmp/environments/

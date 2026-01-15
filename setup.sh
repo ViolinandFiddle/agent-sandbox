@@ -97,14 +97,14 @@ echo ""
 
 # Step 1: Python Version
 echo "Step 1: Python Version"
-echo "[1] Python 3.11"
+echo "[1] Python 3.11 (Recommended for ML)"
 echo "[2] Python 3.12"
-echo "[3] Python 3.13 (Default)"
-read -p "Enter choice [3]: " PYTHON_CHOICE
+echo "[3] Python 3.13"
+read -p "Enter choice [1]: " PYTHON_CHOICE
 case $PYTHON_CHOICE in
-    1) PYTHON_VERSION="3.11" ;;
     2) PYTHON_VERSION="3.12" ;;
-    *) PYTHON_VERSION="3.13" ;;
+    3) PYTHON_VERSION="3.13" ;;
+    *) PYTHON_VERSION="3.11" ;;
 esac
 
 # Step 2: Package Tier
@@ -130,6 +130,26 @@ if [ "$LATEX_CHOICE" = "y" ] || [ "$LATEX_CHOICE" = "Y" ]; then
     INSTALL_LATEX="true"
 else
     INSTALL_LATEX="false"
+fi
+
+# Resource Check
+echo ""
+echo "Checking Resources..."
+DOCKER_MEM=$(docker info --format '{{.MemTotal}}' 2>/dev/null || echo "0")
+if [ "$DOCKER_MEM" -lt 7516192768 ] && { [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; }; then
+    MEM_GB=$(awk "BEGIN {printf \"%.1f\", $DOCKER_MEM / 1073741824}" 2>/dev/null || echo "N/A")
+    echo "⚠️  WARNING: Low Docker Memory detected ($MEM_GB GB)"
+    echo "   The AI and Full suites require at least 8GB of RAM for a reliable build."
+    echo "   Please increase memory in Docker Desktop: Settings -> Resources -> Memory."
+    read -p "   Continue anyway? (y/N) [N]: " CONTINUE
+    if [ "$CONTINUE" != "y" ] && [ "$CONTINUE" != "Y" ]; then
+        exit 1
+    fi
+elif [ "$DOCKER_MEM" -ne 0 ]; then
+    MEM_GB=$(awk "BEGIN {printf \"%.1f\", $DOCKER_MEM / 1073741824}" 2>/dev/null || echo "N/A")
+    echo "  Docker Memory: $MEM_GB GB - OK"
+else
+    echo "  Could not determine Docker memory limits. Ensure Docker is running."
 fi
 
 # ------------------------------------------------------------------------------
@@ -220,8 +240,7 @@ ${MOUNTS_JSON}
         "SANDBOX_ACTIVE": "true",
         "GIT_AUTHOR_EMAIL": "sandbox@localhost",
         "GIT_COMMITTER_EMAIL": "sandbox@localhost"
-    },
-    "remoteUser": "vscode"
+    }
 }
 DEVCONTAINER_EOF
 echo "Saved: .devcontainer/devcontainer.json"
