@@ -104,17 +104,17 @@ Write-Host ""
 # Step 1: Python Version
 if (-not $Auto) {
     Write-Host "Step 1: Python Version" -ForegroundColor Cyan
-    Write-Host "[1] Python 3.11"
+    Write-Host "[1] Python 3.11 (Recommended for ML)"
     Write-Host "[2] Python 3.12"
-    Write-Host "[3] Python 3.13 (Default)"
-    $PythonChoice = Read-Host "Enter choice [3]"
+    Write-Host "[3] Python 3.13"
+    $PythonChoice = Read-Host "Enter choice [1]"
     switch ($PythonChoice) {
-        "1" { $PythonVersion = "3.11" }
         "2" { $PythonVersion = "3.12" }
-        default { $PythonVersion = "3.13" }
+        "3" { $PythonVersion = "3.13" }
+        default { $PythonVersion = "3.11" }
     }
 }
-else { $PythonVersion = "3.13" }
+else { $PythonVersion = "3.11" }
 
 # Step 2: Package Tier
 if (-not $Auto) {

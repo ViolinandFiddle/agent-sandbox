@@ -1,0 +1,26 @@
+# AI/ML tier - extends basic.yml
+# GPU support included; falls back to CPU if no GPU available
+name: sandbox
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  # PyTorch with GPU support
+  - pytorch
+  - torchvision
+  - torchaudio
+  - pytorch-cuda=12.1
+  # JAX ecosystem
+  - jax
+  - jaxlib
+  # ML/Stats
+  - scikit-learn
+  - networkx
+  - statsmodels
+  # Deep Learning utilities
+  - pip
+  - pip:
+      - transformers
+      - lightning
+      - einops

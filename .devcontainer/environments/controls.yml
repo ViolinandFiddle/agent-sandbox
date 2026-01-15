@@ -1,0 +1,31 @@
+# Controls environment - Python 3.10 for IDAES-PSE compatibility
+name: controls
+channels:
+  - conda-forge
+  - IDAES-PSE
+dependencies:
+  - python=3.10
+  # Core Scientific
+  - pandas
+  - numpy
+  - matplotlib
+  - scipy
+  # Jupyter
+  - jupyterlab
+  - nb_conda_kernels
+  - ipykernel
+  # Documentation
+  - pandoc
+  - nbconvert-pandoc
+  - jupyter-book<2
+  - ghp-import
+  # Engineering
+  - idaes-pse
+  - tabulate
+  - ipytest
+  - simpy
+  - ipydrawio
+  # pip-only
+  - pip
+  - pip:
+      - tclab

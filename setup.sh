@@ -97,14 +97,14 @@ echo ""
 
 # Step 1: Python Version
 echo "Step 1: Python Version"
-echo "[1] Python 3.11"
+echo "[1] Python 3.11 (Recommended for ML)"
 echo "[2] Python 3.12"
-echo "[3] Python 3.13 (Default)"
-read -p "Enter choice [3]: " PYTHON_CHOICE
+echo "[3] Python 3.13"
+read -p "Enter choice [1]: " PYTHON_CHOICE
 case $PYTHON_CHOICE in
-    1) PYTHON_VERSION="3.11" ;;
     2) PYTHON_VERSION="3.12" ;;
-    *) PYTHON_VERSION="3.13" ;;
+    3) PYTHON_VERSION="3.13" ;;
+    *) PYTHON_VERSION="3.11" ;;
 esac
 
 # Step 2: Package Tier
