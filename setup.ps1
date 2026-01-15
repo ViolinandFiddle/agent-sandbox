@@ -141,6 +141,27 @@ if (-not $Auto) {
 }
 else { $InstallLatex = "false" }
 
+# Resource Check
+Write-Host "`nChecking Resources..." -ForegroundColor Cyan
+try {
+    $DockerMem = docker info --format '{{.MemTotal}}'
+    if ($DockerMem -lt 7516192768 -and ($BuildType -eq "ai" -or $BuildType -eq "full")) {
+        Write-Host "⚠️  WARNING: Low Docker Memory detected ($([math]::round($DockerMem / 1GB, 1)) GB)" -ForegroundColor Yellow
+        Write-Host "   The AI and Full suites require at least 8GB of RAM for a reliable build." -ForegroundColor Yellow
+        Write-Host "   Please increase memory in Docker Desktop: Settings -> Resources -> Memory." -ForegroundColor Yellow
+        $Continue = Read-Host "   Continue anyway? (y/N) [N]"
+        if ($Continue -ne "y" -and $Continue -ne "Y") {
+            exit 1
+        }
+    }
+    else {
+        Write-Host "  Docker Memory: $([math]::round($DockerMem / 1GB, 1)) GB - OK" -ForegroundColor Green
+    }
+}
+catch {
+    Write-Host "  Could not determine Docker memory limits. Ensure Docker is running." -ForegroundColor Yellow
+}
+
 # ------------------------------------------------------------------------------
 # DISCOVER SIBLING REPOSITORIES
 # ------------------------------------------------------------------------------

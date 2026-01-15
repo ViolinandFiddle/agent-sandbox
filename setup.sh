@@ -132,6 +132,26 @@ else
     INSTALL_LATEX="false"
 fi
 
+# Resource Check
+echo ""
+echo "Checking Resources..."
+DOCKER_MEM=$(docker info --format '{{.MemTotal}}' 2>/dev/null || echo "0")
+if [ "$DOCKER_MEM" -lt 7516192768 ] && { [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; }; then
+    MEM_GB=$(echo "scale=1; $DOCKER_MEM / 1073741824" | bc 2>/dev/null || echo "N/A")
+    echo "⚠️  WARNING: Low Docker Memory detected ($MEM_GB GB)"
+    echo "   The AI and Full suites require at least 8GB of RAM for a reliable build."
+    echo "   Please increase memory in Docker Desktop: Settings -> Resources -> Memory."
+    read -p "   Continue anyway? (y/N) [N]: " CONTINUE
+    if [ "$CONTINUE" != "y" ] && [ "$CONTINUE" != "Y" ]; then
+        exit 1
+    fi
+elif [ "$DOCKER_MEM" -ne 0 ]; then
+    MEM_GB=$(echo "scale=1; $DOCKER_MEM / 1073741824" | bc 2>/dev/null || echo "N/A")
+    echo "  Docker Memory: $MEM_GB GB - OK"
+else
+    echo "  Could not determine Docker memory limits. Ensure Docker is running."
+fi
+
 # ------------------------------------------------------------------------------
 # DISCOVER SIBLING REPOSITORIES
 # ------------------------------------------------------------------------------

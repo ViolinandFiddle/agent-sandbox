@@ -95,11 +95,21 @@ RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
 
 # AI tier (adds ML/DL frameworks)
 RUN if [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; then \
-    echo "🧠 Installing AI Stack..." && \
-    conda run -n sandbox pip install --no-cache-dir \
-    torch torchvision torchaudio && \
-    conda run -n sandbox pip install --no-cache-dir \
-    scikit-learn networkx jax jaxlib statsmodels transformers lightning einops; \
+    echo "🧠 Installing AI Stack (Part 1: PyTorch)..." && \
+    conda run -n sandbox pip install --no-cache-dir --verbose \
+    torch torchvision torchaudio; \
+    fi
+
+RUN if [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; then \
+    echo "🧠 Installing AI Stack (Part 2: JAX & ML)..." && \
+    conda run -n sandbox pip install --no-cache-dir --verbose \
+    jax jaxlib scikit-learn networkx statsmodels; \
+    fi
+
+RUN if [ "$BUILD_TYPE" = "ai" ] || [ "$BUILD_TYPE" = "full" ]; then \
+    echo "🧠 Installing AI Stack (Part 3: Advanced ML)..." && \
+    conda run -n sandbox pip install --no-cache-dir --verbose \
+    transformers lightning einops; \
     fi
 
 # Full Data Science tier (adds big data tools)
