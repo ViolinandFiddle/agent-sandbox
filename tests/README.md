@@ -43,7 +43,6 @@ python -m pytest tests/ --cov=. --cov-report=term-missing
 - Each discovered repo has a bind mount
 - Each repo has a `.git` tmpfs overlay (security)
 - Git is disabled in VS Code settings
-- Remote user is set to `vscode`
 
 ## Notes
 

@@ -8,7 +8,7 @@
 # CHECKS:
 #   1. Git binary is replaced with blocking script
 #   2. Sandbox environment is active
-#   3. Container user is 'vscode' (not root)
+#   3. Running as root for simplified container
 #
 # USAGE: ./verify_vault.sh
 # ==============================================================================
@@ -44,14 +44,14 @@ else
     FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 
-# Check 3: Non-root user
+# Check 3: Running as root (simplified container)
 echo "🔍 Checking container user..."
 CURRENT_USER=$(whoami)
-if [ "$CURRENT_USER" = "vscode" ]; then
-    echo "   ✅ Running as user: vscode"
+if [ "$CURRENT_USER" = "root" ]; then
+    echo "   ✅ Running as user: root"
     PASS_COUNT=$((PASS_COUNT + 1))
 else
-    echo "   ⚠️  Running as: $CURRENT_USER (expected: vscode)"
+    echo "   ⚠️  Running as: $CURRENT_USER (expected: root)"
     FAIL_COUNT=$((FAIL_COUNT + 1))
 fi
 

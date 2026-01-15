@@ -11,7 +11,7 @@
 #
 # SECURITY:
 #   - Git is disabled at build time to prevent accidental commits
-#   - Runs as non-root 'vscode' user
+#   - Runs as root for simplicity
 # ==============================================================================
 
 FROM continuumio/miniconda3:latest
@@ -53,18 +53,7 @@ RUN mv /usr/bin/git /usr/bin/.git-real \
     && echo '#!/bin/bash\necho "🛑 Git is disabled in this sandbox for security."\necho "   Please use git on your host machine instead."\nexit 1' > /usr/bin/git \
     && chmod +x /usr/bin/git
 
-# ==============================================================================
-# USER SETUP (vscode)
-# ==============================================================================
-# Create a non-root 'vscode' user with UID 1000 for VS Code/Antigravity
-ARG USER_UID=1000
-ARG USER_GID=1000
 
-RUN groupadd --gid ${USER_GID} vscode \
-    && useradd --uid ${USER_UID} --gid ${USER_GID} -m vscode \
-    && echo "vscode ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vscode \
-    && chmod 0440 /etc/sudoers.d/vscode \
-    && chown -R vscode:vscode ${CONDA_DIR}
 
 # ==============================================================================
 # OPTIONAL: LATEX
@@ -79,7 +68,7 @@ RUN if [ "$INSTALL_LATEX" = "true" ]; then \
 # ==============================================================================
 # PYTHON ENVIRONMENT
 # ==============================================================================
-USER vscode
+
 
 # Create isolated conda environment
 RUN conda create -n sandbox python=${PYTHON_VERSION} -y && conda clean -afy
@@ -128,7 +117,5 @@ RUN if [ "$BUILD_TYPE" != "barebones" ]; then \
     --display-name "Python ${PYTHON_VERSION} (Sandbox)"; \
     fi
 
-# Auto-activate sandbox environment for all shell types
-RUN echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.bashrc && \
-    echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.bash_profile && \
-    echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /home/vscode/.profile
+# Auto-activate sandbox environment
+RUN echo ". /opt/conda/etc/profile.d/conda.sh && conda activate sandbox" >> /root/.bashrc

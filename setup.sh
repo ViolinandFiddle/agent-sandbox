@@ -240,8 +240,7 @@ ${MOUNTS_JSON}
         "SANDBOX_ACTIVE": "true",
         "GIT_AUTHOR_EMAIL": "sandbox@localhost",
         "GIT_COMMITTER_EMAIL": "sandbox@localhost"
-    },
-    "remoteUser": "vscode"
+    }
 }
 DEVCONTAINER_EOF
 echo "Saved: .devcontainer/devcontainer.json"

@@ -69,7 +69,7 @@ Agent Sandbox provides a containerized environment where AI agents can safely re
 | **Binary Block** | The `git` command is replaced by a script that prevents execution. |
 | **Shadow Mounts** | Sibling `.git` folders are mounted as `tmpfs` (empty/hidden) in the container. |
 | **IDE Shield** | Workspace settings explicitly set `git.enabled: false`. |
-| **User Isolation** | Runs as a non-root `vscode` user to limit system-level impact. |
+| **User Isolation** | Runs as root for simplified permissions. |
 
 ---
 

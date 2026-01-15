@@ -57,7 +57,6 @@ class TestDevcontainerJson:
             "build",
             "mounts",
             "workspaceFolder",
-            "remoteUser",
         ]
         for field in required_fields:
             assert field in devcontainer, f"Missing required field: {field}"
@@ -115,11 +114,7 @@ class TestDevcontainerJson:
             "git.autoRepositoryDetection should be false"
         )
 
-    def test_remote_user_is_vscode(self, devcontainer):
-        """Verify remoteUser is set to vscode."""
-        assert devcontainer.get("remoteUser") == "vscode", (
-            "remoteUser should be 'vscode'"
-        )
+
 
 
 class TestMountEscaping:
