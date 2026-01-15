@@ -294,3 +294,5 @@ Write-Host "  1. Open this folder in VS Code or Antigravity"
 Write-Host "  2. Click 'Reopen in Container' when prompted"
 Write-Host "  3. Wait for the container to build (first time takes a few minutes)"
 Write-Host ""
+Write-Host "Press any key to exit..." -ForegroundColor DarkGray
+$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")

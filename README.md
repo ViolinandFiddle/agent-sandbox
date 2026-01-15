@@ -117,6 +117,19 @@ To update Python versions, package tiers, or scan for new repositories:
 
 ## ❓ Troubleshooting
 
+### 💡 Low-RAM Laptops (≤16GB)
+
+If you experience slow builds or memory issues, configure WSL2 to limit memory usage:
+
+1. Create/edit `C:\Users\<YourUsername>\.wslconfig`
+2. Add the following content:
+   ```ini
+   [wsl2]
+   memory=8GB
+   swap=4GB
+   ```
+3. Restart WSL: Run `wsl --shutdown` then reopen Docker Desktop.
+
 ### Docker is not running
 Ensure Docker Desktop is active. If errors persist, restart the Docker daemon.
 

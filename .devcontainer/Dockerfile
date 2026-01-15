@@ -20,7 +20,7 @@ FROM continuumio/miniconda3:latest
 LABEL org.opencontainers.image.title="Agent Sandbox"
 LABEL org.opencontainers.image.description="Secure Python environment for AI coding assistants with Git disabled"
 LABEL org.opencontainers.image.version="1.0.0"
-LABEL org.opencontainers.image.source="https://github.com/your-org/agent-sandbox"
+LABEL org.opencontainers.image.source="https://github.com/ViolinandFiddle/agent-sandbox"
 
 ARG PYTHON_VERSION=3.13
 ARG BUILD_TYPE=basic
