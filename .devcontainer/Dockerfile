@@ -3,7 +3,7 @@
 # ==============================================================================
 # A secure, isolated Python development environment for AI coding assistants.
 #
-# BASE IMAGE:  condaforge/miniforge3:25.11.0-1
+# BASE IMAGE:  condaforge/miniforge3:25.11.0-0
 # BUILD ARGS:
 #   - PYTHON_VERSION: Python version for the sandbox (default: 3.11)
 #   - BUILD_TYPE:     Package tier (barebones|basic|ai|full)
@@ -14,7 +14,7 @@
 #   - Runs as root for simplicity
 # ==============================================================================
 
-FROM condaforge/miniforge3:25.11.0-1
+FROM condaforge/miniforge3:25.11.0-0
 
 # OCI Image Labels
 LABEL org.opencontainers.image.title="Agent Sandbox"
@@ -72,7 +72,7 @@ COPY .devcontainer/environments/ /tmp/environments/
 # ==============================================================================
 # MAMBA CONFIGURATION
 # ==============================================================================
-RUN mamba config --set channel_priority strict --system
+RUN conda config --set channel_priority strict --system
 
 # ==============================================================================
 # SANDBOX ENVIRONMENT (Layered by BUILD_TYPE)
