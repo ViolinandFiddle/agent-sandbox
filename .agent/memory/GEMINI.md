@@ -1,5 +1,3 @@
-# GEMINI.md - Google Antigravity Global Rules
-
 ## 1. SAFETY & GOVERNANCE
 * **High-Restriction Mode:** Default to **Read-Only** access. You MUST ask for explicit permission before modifying files, installing software, or changing system settings.
 * **Web-First Knowledge:** Assume your internal training data is **out of date**.
